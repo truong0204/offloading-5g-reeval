@@ -715,3 +715,41 @@ Lý do (S2g §2): đổi cấu hình huấn luyện làm K1 dịch 12 điểm % 
 - **B7:** V = 20 lấy từ đâu; LyDROO và H2 có cùng V và cùng mục tiêu mỗi frame không (file, dòng).
 - **B8:** giao thức đo uplink của hai bộ dữ liệu (TCP hay UDP, giới hạn bên gửi), trích nguồn.
 - **B9:** file có nguồn gốc LyDROO, DROO, MRLCO trong repo phát hành và giấy phép của repo gốc.
+
+## Sửa đổi v1.13 (2026-11-27) — S3k phần B: dữ liệu bị chặn trong metric delay (HẬU NGHIỆM, trên kết quả đã lưu; trước mọi phép tính của phần B)
+
+**Bản chất:** hậu nghiệm, mô tả, chỉ đọc JSON đã lưu có trường `frac_unserved` (tỉ lệ lô dữ liệu còn trong hàng đợi khi đoạn test kết thúc; delay của các lô này được tính bằng cận dưới T_test − t, `lyenv.fifo_delays`). Không chạy lại mô phỏng. Họ kết quả không lưu trường này ghi "not stored": S1b-2, L1, pha A2 (thí nghiệm ngân sách). Script: `05_experiments/s3k_censored.py`; kết quả: `05_experiments/results/s3k/`. Luật đọc do Cowork viết trước (`07_paper/PATCH_S3k.md`), chép nguyên văn dưới đây.
+
+**Khai trung thực những gì đã thấy trước amendment này:**
+- Bảng trung bình `frac_unserved` theo môi trường (E1, E3, E4), chính sách (LyDROO, H2), nhánh T/S, CSI trễ, cấu hình released (JSON S1b-6) đã được in trong `HANDOFF_S3j_to_Cowork.md`.
+- Cowork đã nhẩm từ bảng đó rằng hiệu tỉ lệ bị chặn giữa hai chính sách gần bằng nhau ở T và S (E1: 2,9 so với 2,7 điểm %; E3: 1,4 so với 1,0 điểm %).
+- B2 theo bootstrap và B3 chưa được tính.
+
+### B1. Bảng tỉ lệ bị chặn (mô tả)
+
+- Bảng mới ở phụ lục E, `tab:censored`: tỉ lệ lô bị chặn, trung bình và lớn nhất theo (trace, seed), cho từng họ kết quả mà bài báo cáo p95:
+  - kênh gốc (Bảng 3, bốn hàng);
+  - trace theo môi trường × chính sách × nhánh T/S × trạng thái kênh (hiện tại, trễ một frame) × cấu hình (released, paper-stated);
+  - thí nghiệm ngân sách (Bảng 6, theo B);
+  - xáo theo khối.
+- Thêm một cột: tỉ lệ run có hơn 5 % lô bị chặn. Chú thích: `Post hoc (amendment v1.13).` Kèm `\src{}`.
+- Luật đọc: bảng in ra dù số thế nào. Nếu ở kênh gốc tỉ lệ trung bình dưới 1 %, thêm vào A6 câu `On the original channel the censored share is below 1\,\%.`; nếu không dưới 1 %, ghi số thật và bỏ chữ "on traces" trong A6.
+- *Làm rõ (Claude Code):* "trung bình" là trung bình theo (trace hoặc cửa sổ, seed) của tỉ lệ trong từng run; "ở kênh gốc dưới 1 %" xét từng hàng của Bảng 3 (cả LyDROO và H2), tất cả phải dưới 1 %. Ngoài các hàng trên, bảng thêm hàng của số chính (S1b-4, trung vị, causal, ST) vì bài báo cáo p95 của nó.
+
+### B2. Tỉ lệ bị chặn có lệch giữa T và S không
+
+- Tính d_c = (c_LyDROO,T − c_H2,T) − (c_LyDROO,S − c_H2,S) trên 13 trace đi bộ, CSI trễ một frame, cùng bootstrap (môi trường → trace → seed) như d; cả hai cấu hình nếu có số. (c = tỉ lệ bị chặn của run.)
+- Luật đọc, viết trước:
+  - Nếu CI chứa 0, câu B2 là `The difference between the two policies' censored shares is similar on intact and shuffled traces ($d_c = \ldots$\,pp [\ldots]).`
+  - Nếu CI không chứa 0, câu B2 là `The two policies' censored shares differ more on [intact/shuffled] traces ($d_c = \ldots$\,pp [\ldots]), so censoring may bias $d$; the sign of that bias is not identified.` Không diễn giải thêm.
+- *Làm rõ:* câu chính dùng cấu hình released; số của paper-stated báo trong handoff. Seed bootstrap của v1.13 bắt đầu từ 500.
+
+### B3. d trên các cặp ít bị chặn
+
+- Một cặp (trace, seed) là "bounded" nếu cả bốn run (LyDROO và H2, T và S) có dưới 5 % lô bị chặn. Báo số cặp và số trace có ít nhất một cặp bounded, theo môi trường.
+- Nếu có từ 4 trace trở lên: tính d bằng cùng ước lượng và bootstrap, chỉ trên các cặp bounded.
+- Luật đọc, viết trước:
+  - Dưới 4 trace: chỉ báo số đếm; câu B3 là `Only $n$ of 130 trace--seed pairs have fewer than 5\,\% censored data in all four runs, too few to estimate $d$ separately.`
+  - Từ 4 trace, ước lượng điểm dương: câu B3 là `On the $n$ pairs in which all four runs have fewer than 5\,\% censored data ($m$ traces), $d = \ldots$\,pp [\ldots]; this subset is selected on an outcome and is descriptive.` Thêm một hàng vào Bảng E.9. Không sửa gì khác.
+  - Từ 4 trace, ước lượng điểm ≤ 0: **DỪNG**. Không sửa abstract hay kết luận; báo Cowork kèm số theo từng trace.
+- *Làm rõ:* B3 dùng cấu hình released, CSI trễ (ô của C2); paper-stated báo trong handoff.
