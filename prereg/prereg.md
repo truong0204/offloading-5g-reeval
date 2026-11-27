@@ -661,3 +661,57 @@ Lý do (S2g §2): đổi cấu hình huấn luyện làm K1 dịch 12 điểm % 
 - **Chi phí:** khoảng 3 phút CPU mỗi job (như S1b-6), tức khoảng 13–14 h CPU, khoảng 2 h thực trên 8 tiến trình.
 - **Thứ tự:** `s1h.py run 8` → `s1h.py analyze`. Máy cắm điện, mở nắp. Lượt lỗi thì chạy lại đúng lượt đó; mọi thay đổi thiết kế cần v1.12.
 - **Commit kết quả:** `results/s1h/S1H_REPORT.md` và các CSV. JSON từng job chứa thống kê trace nên **không** commit, giống S1b-6.
+
+## Sửa đổi v1.12 (2026-11-27) — S3f phần B: phân tích HẬU NGHIỆM theo phản biện nội bộ R2, trên kết quả đã lưu (trước mọi phép tính của phần B)
+
+**Bản chất:** hậu nghiệm, mô tả. Không huấn luyện lại, không chạy đánh giá mới trên đoạn test. Chỉ dùng JSON từng job và CSV đã lưu. Quy tắc đọc dưới đây do Cowork viết trước khi thấy số (`07_paper/PROMPT_S3f_ClaudeCode.md`) và được chép nguyên văn. Claude Code chỉ báo quy tắc nào kích hoạt, không tự sửa nhận định. Mục nào cần dữ liệu chưa từng lưu thì ghi "không có", không chạy bù. Script: `05_experiments/s3f_posthoc.py`; kết quả: `05_experiments/results/s3f/`.
+
+### Định nghĩa vận hành chung (Claude Code, ghi trước khi tính)
+
+- **Ước lượng:** trung bình theo trace của trung bình theo seed. **CI:** bootstrap phân tầng env → trace → seed, 10 000 lần, như `s1b.boot_cell`. Seed bootstrap của S3f bắt đầu từ 300.
+- **Tầng đi bộ:** E1 + E3, 13 trace × 10 seed.
+- **Released:** JSON từng job của S1b-6 (`results/s1b/s1b6/`), causal và genie. **Paper-stated:** JSON của S1h (`results/s1h/s6_paper/`), chỉ causal. Paper-stated genie chưa từng chạy → "không có".
+
+### B1. p95 tuyệt đối ở hai nhánh (cho M1)
+
+- Với π ∈ {H2, LyDROO (DRL_frozen)}: p95 trung bình ở T và ở S; c_π = (p95_T − p95_S)/p95_S, ghép cặp theo (trace, seed); hiệu c_LyDROO − c_H2.
+- Quy tắc đọc (CSI trễ, cấu hình released là chính):
+  - R1: c_H2 < 0 (CI không chứa 0) và c_LyDROO ≥ c_H2 với CI của hiệu không chứa 0 → "H2 hưởng lợi từ thứ tự thời gian nhiều hơn LyDROO". C2 phải viết lại theo hướng này.
+  - R2: c_LyDROO > 0 (CI không chứa 0) và CI của c_H2 chứa 0 → "thứ tự thời gian làm LyDROO tệ đi, H2 không đổi". C2 giữ.
+  - R3: cả hai cùng dấu dương, LyDROO tăng nhiều hơn → "cả hai tệ đi, LyDROO tệ hơn". C2 giữ, thêm bảng.
+  - Khác: mô tả, C2 ghi "không tách được".
+- *Làm rõ (Claude Code):* "cả hai cùng dấu dương" ở R3 hiểu là CI của c_H2 và của c_LyDROO đều nằm hoàn toàn > 0, và "tăng nhiều hơn" là CI của hiệu nằm hoàn toàn > 0. Nếu dấu dương nhưng CI của hiệu chứa 0 thì tính là "Khác". Quy tắc được áp theo thứ tự R1, R2, R3.
+
+### B2. Actor có được huấn luyện đủ trên trace không (cho M2)
+
+- Từ code: số frame huấn luyện mỗi lượt ở ST, LEO, DR, T/S; số vòng lặp qua dữ liệu huấn luyện; so với kênh gốc.
+- Bằng chứng hội tụ từ log đã lưu (`results/s1e/m3*`: K, top-1 của 2 000 frame cuối, cờ loss ổn định), trên trace so với kênh gốc. Không có thì "không có".
+- Quy tắc đọc: nếu số frame huấn luyện trên trace nhỏ hơn 1/5 số frame trên kênh gốc **và** không có bằng chứng hội tụ → bài phải thêm mục hạn chế "actor trên trace có thể chưa hội tụ", và mọi câu "LyDROO is x % worse on traces" phải kèm điều kiện này. Cowork viết câu.
+
+### B3. Metric phụ (cho M3)
+
+- Với bảng 3 (S1b-1 nhánh IID và K1-paper), số chính trên trace (S1b-4, ánh xạ trung vị, causal, ST) và d của bảng 4 (S1b-6, S1h):
+  - delay trung bình (`mean_delay_s`);
+  - backlog trung bình (`backlog_norm`);
+  - computation rate (`throughput_Mbps` = tổng Mbit xử lý mỗi frame, **không trọng số**; mục tiêu bài gốc có trọng số w_i, nên đây là đại lượng gần nhất đã lưu).
+- Cùng định dạng Δ = (DRL − H2)/H2 và CI. Với computation rate, Δ > 0 nghĩa là DRL xử lý nhiều hơn, tức tốt hơn.
+- Chỉ tính nếu đã lưu.
+- Quy tắc đọc: nếu dấu của d hoặc của Δ ở bảng 3 đảo ở bất kỳ metric nào → báo riêng, in đậm trong handoff. "Đảo" so sánh theo chiều "DRL tệ hơn": với delay và backlog là Δ > 0; với computation rate là Δ < 0.
+
+### B4. Bootstrap theo phiên đo (cho M6)
+
+- Phiên = trường `session` của `t6.units()` (nhóm provider–radio–thiết bị–ngày, `02_data/DATASETS.md` §2). Lập bảng trace → phiên → môi trường.
+- CI của d (hai cấu hình, causal) và của số chính được tính lại, lấy mẫu lại theo phiên → trace → seed. Phiên được lấy mẫu có hoàn lại trong toàn tầng, không phân tầng theo môi trường. Mô tả thêm (không dùng cho quy tắc): bản phân tầng theo môi trường.
+- Leave-one-session-out: ước lượng điểm của d khi bỏ từng phiên; báo min và max.
+- Quy tắc đọc:
+  - Tầng đi bộ có ≥ 4 phiên và CI theo phiên của d không chứa 0 → C2 giữ, bài in cả hai CI.
+  - CI theo phiên chứa 0 → C2 hạ xuống "suggestive", abstract đổi. Cowork viết.
+  - Tầng đi bộ có < 4 phiên → bootstrap theo cụm không có nghĩa; bài in số phiên, khoảng leave-one-session-out, và một mục hạn chế. Cowork viết.
+
+### B5–B9 (tra cứu, không tính kiểm định)
+
+- **B5:** kiểm xem T/S đã từng chạy ở R_ref ≠ trung vị chưa; có thì báo d và CI; chưa thì "không có".
+- **B6:** mỗi trace: số frame test và số mẫu delay dùng cho p95 (= số frame × N, vì lượng đến theo phân phối mũ luôn dương); tóm tắt min, trung vị, max theo môi trường.
+- **B7:** V = 20 lấy từ đâu; LyDROO và H2 có cùng V và cùng mục tiêu mỗi frame không (file, dòng).
+- **B8:** giao thức đo uplink của hai bộ dữ liệu (TCP hay UDP, giới hạn bên gửi), trích nguồn.
+- **B9:** file có nguồn gốc LyDROO, DROO, MRLCO trong repo phát hành và giấy phép của repo gốc.

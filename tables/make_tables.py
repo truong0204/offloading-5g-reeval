@@ -77,7 +77,7 @@ def t_a2():
     m = pd.read_csv(RES / "s1b" / "s1b2_means.csv")
     m = m[(m["map"] == "med") & (m.protocol == "LEO")].set_index("budget")
     l1 = pd.read_csv(RES / "s1d" / "l1_means.csv").query("N == 10").set_index("key").p95
-    L = ["## Table 5 (mean p95 delay, s; N = 10, ST, one-frame-old, median normalisation)", "",
+    L = ["## Table 6 (mean p95 delay, s; N = 10, ST, one-frame-old, median normalisation)", "",
          "| B | trained (ST) | trained elsewhere (LEO) | untrained | CD-budget |", "|---|---|---|---|---|"]
     for B in (2, 4, 10, 20):
         cd = f"{l1[f'CD-budget_B{B}']:.1f}" if f"CD-budget_B{B}" in l1 else "--"
@@ -96,7 +96,7 @@ def t_a2():
 def t_k3():
     s = pd.read_csv(RES / "s1g" / "k3_summary.csv").set_index(["arm", "N"])
     v = pd.read_csv(RES / "s1f" / "k3_verdict.csv").query("cfg == 'paper' and mark == '30k'").set_index("N")
-    L = ["## Table 6 (adaptive K, released script, 30 000 frames, last 2 000 frames, 5 seeds)", "",
+    L = ["## Table 7 (adaptive K, released script, 30 000 frames, last 2 000 frames, 5 seeds)", "",
          "| N | variant | K [min, max] | top-1 (%) | ΣQ | ms/frame (sequential, seed 0) |", "|---|---|---|---|---|---|"]
     for N in (30, 10):
         rows = [("released", s.loc[("A0", N)], "A0"), ("paper-stated settings", v.loc[N], None),

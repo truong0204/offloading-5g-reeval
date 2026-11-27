@@ -6,9 +6,8 @@ The original source files are NOT modified on disk. The runner:
   1. copies the repo into <out>/seed<k>/ (the scripts write logs/checkpoints into the cwd),
   2. seeds python `random`, numpy and TensorFlow (tf.compat.v1.set_random_seed) -- originals are unseeded,
   3. runs meta_trainer.py as __main__ (n_itr = 2000 as in the repo; --timing N replaces it by N to estimate cost),
-  4. runs meta_evaluator.py as __main__ with ONE in-memory substitution: the checkpoint path
-     './meta_model_offload20_25_batch_10/meta_model_2900.ckpt' (never produced by meta_trainer.py, which saves
-     './meta_model_inner_step1/meta_model_final.ckpt' after 2000 iterations) -> the trainer's final checkpoint.
+  4. runs meta_evaluator.py as __main__ with its checkpoint path (a path never produced by meta_trainer.py) replaced
+     in memory by the trainer's final checkpoint, './meta_model_inner_step1/meta_model_final.ckpt'.
   5. captures stdout of both scripts to <out>/seed<k>/{train,eval}.log and writes run_meta.json.
 Two-session mode (prereg v1.2a; the original 2000 iterations take ~16 h > 12 h Kaggle session limit):
   --phase 1 : n_itr 2000 -> 1000; after trainer.train() returns, save ALL TF global variables (incl. Adam slots)
@@ -20,7 +19,8 @@ Trace channel (prereg v1.6, S1b-M; default --channel const leaves everything abo
   --channel trace --rates rates.json : every DAG gets its OWN constant rate (bandwidth_up = bandwidth_dl, Mbps) taken
               from one second of a measured UL trace; the 19 training DAG sets of meta_trainer.py get train blocks
               0..18 in their listed order. Implemented by loading env/mec_offloaing_envs/offloading_env.py with three
-              one-line insertions (asserted unique) that set the Resources bandwidth from the DAG being costed; the
+              one-line insertions (located by line number, file checked by SHA-256) that set the Resources bandwidth
+              from the DAG being costed; the
               system model (costs, scheduling, encoding, reward) is unchanged.
   --phase 2 also copies the trainer's final checkpoint to <wd>/h24_final/ so a later kernel can evaluate it.
   --eval-plan trace --model CKPT : no training; runs meta_evaluator.py (21 adaptation iterations on
@@ -39,11 +39,46 @@ import shutil
 import sys
 import time
 
-TRAIN_ITR_OLD = "n_itr=2000,"
-START_OLD = "                        start_itr=0,\n                        inner_batch_size=1000)"
-INIT_OLD = "        sess.run(tf.global_variables_initializer())\n"
-TRAIN_CALL = "        avg_ret, avg_loss, avg_latencies = trainer.train()"
+import hashlib
+import re
+
+# The MRLCO repository has no licence, so no source text of it is reproduced here. Every edit is located by line
+# number in the original file at commit a55094f, and the file is checked by SHA-256 first; on any mismatch the
+# runner stops without patching. Operations: ("sub", line, regex, replacement) replaces exactly one match on that
+# line; ("after", line, text, extra_indent) inserts a new line after it, indented like it plus extra_indent.
+SRC_SHA256 = {
+    "meta_trainer.py": "8ae97283ff0bd12e1f6e047f81b3a7028f07566058d24240b0abfe41fb11b34c",
+    "meta_evaluator.py": "7145aacb667853d818329d9b34f8c013280f311ea46e97dc8d89a34982d7bfad",
+    "env/mec_offloaing_envs/offloading_env.py": "41c9b90c40400feaed00441b886b109b2a472bb50ef0983e686b49d3a23f408d",
+}
+TRAINER, EVALUATOR, ENV_FILE = "meta_trainer.py", "meta_evaluator.py", "env/mec_offloaing_envs/offloading_env.py"
+L_NITR, L_START, L_INIT, L_TRAIN = 190, 192, 196, 197          # meta_trainer.py: n_itr, start_itr, init, train()
+L_LOGDIR, L_MEC, L_LOCAL, L_CKPT = 86, 117, 120, 164          # meta_evaluator.py
+L_BIND, L_COST_DEF, L_BATCH_LOOP = 223, 272, 405              # offloading_env.py
 CKPT_DIR = "h24_ckpt"
+
+
+def patched_source(path, rel, ops):
+    data = open(path, "rb").read()
+    h = hashlib.sha256(data).hexdigest()
+    if h != SRC_SHA256[rel]:
+        raise SystemExit("%s: SHA-256 %s differs from linkpark/metarl-offloading@a55094f; not patched" % (rel, h))
+    lines = open(path).read().split("\n")
+    inserts = []
+    for op in ops:
+        kind, ln = op[0], op[1]
+        if kind == "sub":
+            new, n = re.subn(op[2], lambda m, r=op[3]: r, lines[ln - 1])
+            assert n == 1, "%s line %d: pattern %r matched %d times" % (rel, ln, op[2], n)
+            lines[ln - 1] = new
+        elif kind == "after":
+            ind = len(lines[ln - 1]) - len(lines[ln - 1].lstrip(" "))
+            inserts.append((ln, " " * (ind + op[3]) + op[2]))
+        else:
+            raise ValueError(kind)
+    for ln, text in sorted(inserts, reverse=True):
+        lines.insert(ln, text)
+    return "\n".join(lines)
 
 
 def _h24_save(sess):
@@ -65,12 +100,11 @@ def _h24_restore(sess):
     random.setstate(st["py"])
     np.random.set_state(st["np"])
     print("H24: restored all variables + RNG state from", os.path.abspath(CKPT_DIR), flush=True)
-CKPT_OLD = '"./meta_model_offload20_25_batch_10/meta_model_2900.ckpt"'
-CKPT_NEW = '"./meta_model_inner_step1/meta_model_final.ckpt"'
-EVAL_LOGDIR = '"./meta_evaluate_ppo_log/task_offloading"'
-# repo bug: get_all_{mec,locally}_execute_time() return ONE list; the evaluator unpacks two values -> ValueError
-BASE_FIX = [("    finish_time, energy_cost = env.get_all_mec_execute_time()", "    finish_time = env.get_all_mec_execute_time()"),
-            ("    finish_time, energy_cost = env.get_all_locally_execute_time()", "    finish_time = env.get_all_locally_execute_time()")]
+CKPT_NEW_PATH = "./meta_model_inner_step1/meta_model_final.ckpt"     # where meta_trainer.py saves its final model
+CKPT_RE = r'"[^"]*\.ckpt"'                                          # the checkpoint literal on line L_CKPT
+LOGDIR_RE = r'dir="[^"]*"'                                           # the log-directory argument on line L_LOGDIR
+# repo bug: the two execute-time functions return ONE list; the evaluator unpacks two values -> ValueError
+BASE_OPS = [("sub", L_MEC, r", energy_cost =", " ="), ("sub", L_LOCAL, r", energy_cost =", " =")]
 
 
 # ---------------------------------------------------------------- trace channel (prereg v1.6)
@@ -78,17 +112,9 @@ TRAIN_SETS = [1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21, 22, 23, 2
 TEST_SET = 12
 ENV_MOD = "env.mec_offloaing_envs.offloading_env"
 H24_RATES = {}          # DAG-set number -> list of per-DAG rates (Mbps); empty = original constant channel
-ENV_PATCH = [
-    ("            task_graph = OffloadingTaskGraph(graph_file_path + str(i) + '.gv')\n",
-     "            task_graph = OffloadingTaskGraph(graph_file_path + str(i) + '.gv')\n"
-     "            _h24_bind(task_graph, self.resource_cluster, graph_file_path, i)\n"),
-    ("    def get_scheduling_cost_step_by_step(self, plan, task_graph):\n",
-     "    def get_scheduling_cost_step_by_step(self, plan, task_graph):\n"
-     "        _h24_use(task_graph, self.resource_cluster)\n"),
-    ("            for task_graph in task_graph_batch:\n                cloud_avaliable_time = 0.0\n                ws_avaliable_time = 0.0\n",
-     "            for task_graph in task_graph_batch:\n                _h24_use(task_graph, self.resource_cluster)\n"
-     "                cloud_avaliable_time = 0.0\n                ws_avaliable_time = 0.0\n"),
-]
+ENV_OPS = [("after", L_BIND, "_h24_bind(task_graph, self.resource_cluster, graph_file_path, i)", 0),
+           ("after", L_COST_DEF, "_h24_use(task_graph, self.resource_cluster)", 4),
+           ("after", L_BATCH_LOOP, "_h24_use(task_graph, self.resource_cluster)", 4)]
 
 
 def _h24_bind(task_graph, rc, graph_file_path, i):
@@ -109,15 +135,12 @@ def _h24_use(task_graph, rc):
 
 
 def install_channel(wd):
-    """Load the env module from its original file with ENV_PATCH applied; must run before any script imports it."""
+    """Load the env module from its original file with ENV_OPS applied; must run before any script imports it."""
     import importlib
     import types
     importlib.import_module("env.mec_offloaing_envs")
     path = os.path.join(wd, "env", "mec_offloaing_envs", "offloading_env.py")
-    code = open(path).read()
-    for old, new in ENV_PATCH:
-        assert code.count(old) == 1, "env source changed: %r" % old
-        code = code.replace(old, new)
+    code = patched_source(path, ENV_FILE, ENV_OPS)
     mod = types.ModuleType(ENV_MOD)
     mod.__file__ = path
     mod.__dict__.update(_h24_bind=_h24_bind, _h24_use=_h24_use)
@@ -142,11 +165,8 @@ class Tee(io.TextIOBase):
         return len(s)
 
 
-def run_script(path, replacements, log_path, extra_globals=None):
-    code = open(path).read()
-    for old, new in replacements:
-        assert code.count(old) == 1, "source changed: %r not found exactly once in %s" % (old, path)
-        code = code.replace(old, new)
+def run_script(path, rel, ops, log_path, extra_globals=None):
+    code = patched_source(path, rel, ops)
     g = {"__name__": "__main__", "__file__": path}
     g.update(extra_globals or {})
     with open(log_path, "w") as lf, contextlib.redirect_stdout(Tee(sys.__stdout__, lf)):
@@ -216,9 +236,9 @@ def main():
             random.seed(a.seed)
             np.random.seed(a.seed)
             tf.compat.v1.set_random_seed(a.seed)
-            rep = [(CKPT_OLD, repr(os.path.abspath(a.model)).replace("'", '"')),
-                   (EVAL_LOGDIR, '"./h24_eval/%s"' % name)] + BASE_FIX
-            run_script(os.path.join(wd, "meta_evaluator.py"), rep, os.path.join(wd, "eval_%s.log" % name))
+            ops = [("sub", L_CKPT, CKPT_RE, repr(os.path.abspath(a.model)).replace("'", '"')),
+                   ("sub", L_LOGDIR, LOGDIR_RE, 'dir="./h24_eval/%s"' % name)] + BASE_OPS
+            run_script(os.path.join(wd, EVALUATOR), EVALUATOR, ops, os.path.join(wd, "eval_%s.log" % name))
             print("H24 EVAL DONE", name, round(time.time() - t1), flush=True)
         meta["eval_wall_s"] = time.time() - t1
         json.dump(meta, open(os.path.join(wd, "run_meta.json"), "w"), indent=1)
@@ -236,26 +256,26 @@ def main():
     meta["phase"] = a.phase
     t0 = time.time()
     if not a.skip_train:
-        rep = [(TRAIN_ITR_OLD, "n_itr=%d," % a.timing)] if a.timing else []
+        ops = [("sub", L_NITR, r"n_itr=\d+,", "n_itr=%d," % a.timing)] if a.timing else []
         hooks = {"_h24_save": _h24_save, "_h24_restore": _h24_restore}
         if a.phase == "1":
-            rep = [(TRAIN_ITR_OLD, "n_itr=%d," % a.split), (TRAIN_CALL, TRAIN_CALL + "\n        _h24_save(sess)")]
+            ops = [("sub", L_NITR, r"n_itr=\d+,", "n_itr=%d," % a.split), ("after", L_TRAIN, "_h24_save(sess)", 0)]
         elif a.phase == "2":
-            rep = [(START_OLD, START_OLD.replace("start_itr=0,", "start_itr=%d," % a.split)),
-                   (INIT_OLD, INIT_OLD + "        _h24_restore(sess)\n")]
+            ops = [("sub", L_START, r"start_itr=0,", "start_itr=%d," % a.split), ("after", L_INIT, "_h24_restore(sess)", 0)]
             if a.total != 2000:
-                rep.append((TRAIN_ITR_OLD, "n_itr=%d," % a.total))
+                ops.append(("sub", L_NITR, r"n_itr=\d+,", "n_itr=%d," % a.total))
         meta.update(split=a.split, total=a.total)
-        run_script(os.path.join(wd, "meta_trainer.py"), rep, os.path.join(wd, "train.log"), hooks)
+        run_script(os.path.join(wd, TRAINER), TRAINER, ops, os.path.join(wd, "train.log"), hooks)
     meta["train_wall_s"] = time.time() - t0
-    if a.phase == "2" and os.path.exists(CKPT_NEW.strip('"')):
+    if a.phase == "2" and os.path.exists(CKPT_NEW_PATH):
         os.makedirs("h24_final", exist_ok=True)
-        shutil.copy(CKPT_NEW.strip('"'), os.path.join("h24_final", "meta_model_final.ckpt"))
+        shutil.copy(CKPT_NEW_PATH, os.path.join("h24_final", "meta_model_final.ckpt"))
     if not a.timing and a.phase != "1" and a.channel == "const":
         tf.compat.v1.reset_default_graph()
         tf.compat.v1.set_random_seed(a.seed)
         t1 = time.time()
-        run_script(os.path.join(wd, "meta_evaluator.py"), [(CKPT_OLD, CKPT_NEW)] + BASE_FIX, os.path.join(wd, "eval.log"))
+        run_script(os.path.join(wd, EVALUATOR), EVALUATOR, [("sub", L_CKPT, CKPT_RE, '"%s"' % CKPT_NEW_PATH)] + BASE_OPS,
+                   os.path.join(wd, "eval.log"))
         meta["eval_wall_s"] = time.time() - t1
     json.dump(meta, open(os.path.join(wd, "run_meta.json"), "w"), indent=1)
     print("H24 MRLCO RUN DONE", json.dumps(meta))
