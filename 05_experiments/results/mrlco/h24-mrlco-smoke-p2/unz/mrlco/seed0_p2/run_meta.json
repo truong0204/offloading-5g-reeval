@@ -1,0 +1,14 @@
+{
+ "seed": 0,
+ "timing": 0,
+ "python": "3.7.12",
+ "tf": "1.15.5",
+ "numpy": "1.18.5",
+ "platform": "Linux-6.18.55+-x86_64-with-debian-trixie-sid",
+ "cpu": "x86_64",
+ "phase": "2",
+ "split": 2,
+ "total": 4,
+ "train_wall_s": 548.9128167629242,
+ "eval_wall_s": 226.44383645057678
+}

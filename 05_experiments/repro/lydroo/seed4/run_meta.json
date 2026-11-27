@@ -1,0 +1,12 @@
+{
+ "policy": "lydroo",
+ "seed": 4,
+ "frames": 10000,
+ "wall_s": 116.28672504425049,
+ "python": "3.12.16",
+ "numpy": "2.2.6",
+ "torch": "2.7.1",
+ "machine": "arm64",
+ "processor": "arm",
+ "platform": "macOS-26.6.2-arm64-arm-64bit"
+}

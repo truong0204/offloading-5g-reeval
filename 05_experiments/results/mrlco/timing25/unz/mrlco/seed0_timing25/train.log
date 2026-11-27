@@ -1,0 +1,582 @@
+Logging to ./meta_offloading20_log-inner_step1/
+avg greedy solution:  822.6256388679877
+
+avg all remote solution:  1288.099251163834
+
+avg all local solution:  1430.6968247202826
+
+
+ ---------------- Iteration 0 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  2.7465818508431994e-09
+average value losses:  6.670394992828369
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 817      |
+| Average latency,        | 996      |
+| Average reward,         | -6.85    |
+| AverageDiscountedReturn | -6.42    |
+| AverageReturn           | -6.97    |
+| EnvExecTime             | 1.3      |
+| Itr                     | 0        |
+| MaxReturn               | -2.45    |
+| MinReturn               | -12.8    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.09     |
+| StdReturn               | 1.43     |
+--------------------------------------
+
+ ---------------- Iteration 1 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -2.517700337101303e-09
+average value losses:  7.1624040603637695
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 811      |
+| Average latency,        | 961      |
+| Average reward,         | -6.64    |
+| AverageDiscountedReturn | -6.39    |
+| AverageReturn           | -6.92    |
+| EnvExecTime             | 1.27     |
+| Itr                     | 1        |
+| MaxReturn               | -2.96    |
+| MinReturn               | -11.9    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 6.87     |
+| StdReturn               | 1.25     |
+--------------------------------------
+
+ ---------------- Iteration 2 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -3.814697135950951e-09
+average value losses:  7.778408813476562
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 825      |
+| Average latency,        | 1.13e+03 |
+| Average reward,         | -7.99    |
+| AverageDiscountedReturn | -6.88    |
+| AverageReturn           | -7.46    |
+| EnvExecTime             | 1.31     |
+| Itr                     | 2        |
+| MaxReturn               | -3.38    |
+| MinReturn               | -12.8    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.2      |
+| StdReturn               | 1.29     |
+--------------------------------------
+
+ ---------------- Iteration 3 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -3.3569337365424446e-09
+average value losses:  7.69571738243103
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 830      |
+| Average latency,        | 1.09e+03 |
+| Average reward,         | -7.7     |
+| AverageDiscountedReturn | -7.24    |
+| AverageReturn           | -7.86    |
+| EnvExecTime             | 1.27     |
+| Itr                     | 3        |
+| MaxReturn               | -3.77    |
+| MinReturn               | -12.4    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.08     |
+| StdReturn               | 1.27     |
+--------------------------------------
+
+ ---------------- Iteration 4 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  3.7384034867748996e-09
+average value losses:  6.577076530456543
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 823      |
+| Average latency,        | 1.18e+03 |
+| Average reward,         | -8.24    |
+| AverageDiscountedReturn | -7.48    |
+| AverageReturn           | -8.12    |
+| EnvExecTime             | 1.24     |
+| Itr                     | 4        |
+| MaxReturn               | -4.05    |
+| MinReturn               | -12.5    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 6.91     |
+| StdReturn               | 1.23     |
+--------------------------------------
+
+ ---------------- Iteration 5 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  2.0599365269102776e-09
+average value losses:  5.549783182144165
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 797      |
+| Average latency,        | 1.2e+03  |
+| Average reward,         | -8.3     |
+| AverageDiscountedReturn | -7.73    |
+| AverageReturn           | -8.4     |
+| EnvExecTime             | 1.19     |
+| Itr                     | 5        |
+| MaxReturn               | -4.14    |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 6.87     |
+| StdReturn               | 1.19     |
+--------------------------------------
+
+ ---------------- Iteration 6 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  4.57763660310917e-10
+average value losses:  6.273822689056397
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 825      |
+| Average latency,        | 1.29e+03 |
+| Average reward,         | -8.91    |
+| AverageDiscountedReturn | -8.25    |
+| AverageReturn           | -8.98    |
+| EnvExecTime             | 1.17     |
+| Itr                     | 6        |
+| MaxReturn               | -4.6     |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 6.95     |
+| StdReturn               | 1.17     |
+--------------------------------------
+
+ ---------------- Iteration 7 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  9.918212473536414e-10
+average value losses:  6.017582941055298
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 821      |
+| Average latency,        | 1.33e+03 |
+| Average reward,         | -9.28    |
+| AverageDiscountedReturn | -8.58    |
+| AverageReturn           | -9.34    |
+| EnvExecTime             | 1.16     |
+| Itr                     | 7        |
+| MaxReturn               | -4.53    |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.11     |
+| StdReturn               | 1.09     |
+--------------------------------------
+
+ ---------------- Iteration 8 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -2.365112350410925e-09
+average value losses:  6.1066077709197994
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 829      |
+| Average latency,        | 1.37e+03 |
+| Average reward,         | -9.51    |
+| AverageDiscountedReturn | -8.79    |
+| AverageReturn           | -9.58    |
+| EnvExecTime             | 1.16     |
+| Itr                     | 8        |
+| MaxReturn               | -4.85    |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 6.97     |
+| StdReturn               | 1.08     |
+--------------------------------------
+
+ ---------------- Iteration 9 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -6.332397339825491e-09
+average value losses:  5.97009243965149
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 825      |
+| Average latency,        | 1.39e+03 |
+| Average reward,         | -9.75    |
+| AverageDiscountedReturn | -8.96    |
+| AverageReturn           | -9.76    |
+| EnvExecTime             | 1.15     |
+| Itr                     | 9        |
+| MaxReturn               | -5.07    |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.12     |
+| StdReturn               | 1.03     |
+--------------------------------------
+
+ ---------------- Iteration 10 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -4.119873175945088e-09
+average value losses:  5.50864725112915
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 818      |
+| Average latency,        | 1.41e+03 |
+| Average reward,         | -9.83    |
+| AverageDiscountedReturn | -9.03    |
+| AverageReturn           | -9.84    |
+| EnvExecTime             | 1.16     |
+| Itr                     | 10       |
+| MaxReturn               | -5.96    |
+| MinReturn               | -13.9    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7        |
+| StdReturn               | 0.991    |
+--------------------------------------
+
+ ---------------- Iteration 11 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -2.899170048475952e-09
+average value losses:  5.038044166564942
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 826      |
+| Average latency,        | 1.41e+03 |
+| Average reward,         | -9.88    |
+| AverageDiscountedReturn | -9.08    |
+| AverageReturn           | -9.89    |
+| EnvExecTime             | 1.15     |
+| Itr                     | 11       |
+| MaxReturn               | -5.68    |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.07     |
+| StdReturn               | 1.01     |
+--------------------------------------
+
+ ---------------- Iteration 12 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  3.051757857530646e-09
+average value losses:  4.537770509719849
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 842      |
+| Average latency,        | 1.43e+03 |
+| Average reward,         | -9.97    |
+| AverageDiscountedReturn | -9.13    |
+| AverageReturn           | -9.96    |
+| EnvExecTime             | 1.15     |
+| Itr                     | 12       |
+| MaxReturn               | -4.71    |
+| MinReturn               | -13      |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.07     |
+| StdReturn               | 1        |
+--------------------------------------
+
+ ---------------- Iteration 13 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  6.7901611666698615e-09
+average value losses:  3.9026781797409056
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 821      |
+| Average latency,        | 1.42e+03 |
+| Average reward,         | -9.91    |
+| AverageDiscountedReturn | -9.13    |
+| AverageReturn           | -9.95    |
+| EnvExecTime             | 1.16     |
+| Itr                     | 13       |
+| MaxReturn               | -5.84    |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.18     |
+| StdReturn               | 1.02     |
+--------------------------------------
+
+ ---------------- Iteration 14 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  2.2125244747428497e-09
+average value losses:  3.4763321399688722
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 817      |
+| Average latency,        | 1.42e+03 |
+| Average reward,         | -9.94    |
+| AverageDiscountedReturn | -9.12    |
+| AverageReturn           | -9.94    |
+| EnvExecTime             | 1.14     |
+| Itr                     | 14       |
+| MaxReturn               | -6.04    |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.27     |
+| StdReturn               | 0.979    |
+--------------------------------------
+
+ ---------------- Iteration 15 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -1.5258787344762937e-09
+average value losses:  3.1782959938049316
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 819      |
+| Average latency,        | 1.42e+03 |
+| Average reward,         | -9.89    |
+| AverageDiscountedReturn | -9.1     |
+| AverageReturn           | -9.91    |
+| EnvExecTime             | 1.15     |
+| Itr                     | 15       |
+| MaxReturn               | -6.7     |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.14     |
+| StdReturn               | 0.987    |
+--------------------------------------
+
+ ---------------- Iteration 16 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  1.0070800809947044e-08
+average value losses:  2.8594061613082884
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 794      |
+| Average latency,        | 1.4e+03  |
+| Average reward,         | -9.78    |
+| AverageDiscountedReturn | -9       |
+| AverageReturn           | -9.78    |
+| EnvExecTime             | 1.18     |
+| Itr                     | 16       |
+| MaxReturn               | -5.58    |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.27     |
+| StdReturn               | 1.01     |
+--------------------------------------
+
+ ---------------- Iteration 17 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  2.136230531357697e-09
+average value losses:  2.2249080896377564
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 813      |
+| Average latency,        | 1.37e+03 |
+| Average reward,         | -9.51    |
+| AverageDiscountedReturn | -8.79    |
+| AverageReturn           | -9.55    |
+| EnvExecTime             | 1.19     |
+| Itr                     | 17       |
+| MaxReturn               | -5.79    |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.19     |
+| StdReturn               | 1.04     |
+--------------------------------------
+
+ ---------------- Iteration 18 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -1.0681151074720674e-09
+average value losses:  1.492032539844513
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 823      |
+| Average latency,        | 1.32e+03 |
+| Average reward,         | -9.18    |
+| AverageDiscountedReturn | -8.45    |
+| AverageReturn           | -9.17    |
+| EnvExecTime             | 1.2      |
+| Itr                     | 18       |
+| MaxReturn               | -5.32    |
+| MinReturn               | -13.7    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.21     |
+| StdReturn               | 1.05     |
+--------------------------------------
+
+ ---------------- Iteration 19 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  9.994506755539589e-09
+average value losses:  0.8425331354141236
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 836      |
+| Average latency,        | 1.24e+03 |
+| Average reward,         | -8.67    |
+| AverageDiscountedReturn | -8       |
+| AverageReturn           | -8.65    |
+| EnvExecTime             | 1.28     |
+| Itr                     | 19       |
+| MaxReturn               | -4.86    |
+| MinReturn               | -12.3    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.24     |
+| StdReturn               | 1.07     |
+--------------------------------------
+
+ ---------------- Iteration 20 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  2.899169782022426e-09
+average value losses:  0.5536967813968658
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 817      |
+| Average latency,        | 1.19e+03 |
+| Average reward,         | -8.39    |
+| AverageDiscountedReturn | -7.71    |
+| AverageReturn           | -8.31    |
+| EnvExecTime             | 1.3      |
+| Itr                     | 20       |
+| MaxReturn               | -4.63    |
+| MinReturn               | -12.4    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.45     |
+| StdReturn               | 1.06     |
+--------------------------------------
+
+ ---------------- Iteration 21 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -2.05993641033686e-09
+average value losses:  0.5436357945203781
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 820      |
+| Average latency,        | 1.22e+03 |
+| Average reward,         | -8.4     |
+| AverageDiscountedReturn | -7.8     |
+| AverageReturn           | -8.41    |
+| EnvExecTime             | 1.26     |
+| Itr                     | 21       |
+| MaxReturn               | -4.56    |
+| MinReturn               | -12.6    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.13     |
+| StdReturn               | 1.04     |
+--------------------------------------
+
+ ---------------- Iteration 22 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -3.814699944815203e-11
+average value losses:  0.7065031230449677
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 848      |
+| Average latency,        | 1.25e+03 |
+| Average reward,         | -8.67    |
+| AverageDiscountedReturn | -7.98    |
+| AverageReturn           | -8.63    |
+| EnvExecTime             | 1.22     |
+| Itr                     | 22       |
+| MaxReturn               | -4.72    |
+| MinReturn               | -12.2    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.01     |
+| StdReturn               | 1.03     |
+--------------------------------------
+
+ ---------------- Iteration 23 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  -1.106262204064734e-09
+average value losses:  0.8080771386623382
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 836      |
+| Average latency,        | 1.26e+03 |
+| Average reward,         | -8.74    |
+| AverageDiscountedReturn | -8.11    |
+| AverageReturn           | -8.76    |
+| EnvExecTime             | 1.22     |
+| Itr                     | 23       |
+| MaxReturn               | -4.62    |
+| MinReturn               | -12.4    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.05     |
+| StdReturn               | 1.03     |
+--------------------------------------
+
+ ---------------- Iteration 24 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  2.2888185235991898e-10
+average value losses:  0.8736584067344666
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 816      |
+| Average latency,        | 1.28e+03 |
+| Average reward,         | -8.9     |
+| AverageDiscountedReturn | -8.25    |
+| AverageReturn           | -8.92    |
+| EnvExecTime             | 1.22     |
+| Itr                     | 24       |
+| MaxReturn               | -5.65    |
+| MinReturn               | -13.2    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.07     |
+| StdReturn               | 1.05     |
+--------------------------------------

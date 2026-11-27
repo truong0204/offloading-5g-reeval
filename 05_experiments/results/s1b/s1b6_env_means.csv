@@ -1,0 +1,13 @@
+csi,arm,env,delta,DRL_frozen,H2
+causal,S,E1_Verizon_walk,0.1787,56.5844,48.1775
+causal,S,E3_TMoNSA_walk,0.2804,23.42,18.24
+causal,S,E4_private_static,0.1016,21.342,19.3985
+causal,T,E1_Verizon_walk,0.2962,53.9163,41.9875
+causal,T,E3_TMoNSA_walk,0.3811,26.631,19.38
+causal,T,E4_private_static,0.1035,21.4255,19.441
+genie,S,E1_Verizon_walk,0.2223,26.1819,20.1194
+genie,S,E3_TMoNSA_walk,0.1071,10.88,9.882
+genie,S,E4_private_static,0.1056,20.542,18.5965
+genie,T,E1_Verizon_walk,0.301,39.2594,29.4263
+genie,T,E3_TMoNSA_walk,0.2905,14.831,11.471
+genie,T,E4_private_static,0.0938,20.4065,18.6975

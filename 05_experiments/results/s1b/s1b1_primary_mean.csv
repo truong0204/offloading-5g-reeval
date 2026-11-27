@@ -1,0 +1,5 @@
+channel,protocol,csi,drl,start,ref,metric,n_traces,n_seeds,test_h,delta,ci_lo,ci_hi,p_boot
+IID,ST,genie,DRL_frozen,empty,H2,mean_delay_s,23,10,1.728,0.2530753661887455,0.21446584586788656,0.2926646732921506,0.0
+IID,ST,genie,DRL_learn,empty,H2,mean_delay_s,23,10,1.728,0.24167617393644,0.20640667980872981,0.27750257684548274,0.0
+TRACE,ST,genie,DRL_frozen,empty,H2,mean_delay_s,23,10,1.728,0.3548025608808089,0.28633537426904504,0.47004657865824634,0.0
+TRACE,ST,genie,DRL_learn,empty,H2,mean_delay_s,23,10,1.728,0.3505328770861611,0.28548715934452934,0.46099786371364243,0.0

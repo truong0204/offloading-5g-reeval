@@ -1,0 +1,18 @@
+{
+ "stop": true,
+ "rule": "IID-genie, any DRL branch: delta_p95 >= 0.20 and CI lower bound > 0",
+ "iid": [
+  {
+   "drl": "DRL_frozen",
+   "delta": 0.20010247772839002,
+   "ci_lo": 0.16257367834584943,
+   "ci_hi": 0.23904917092964864
+  },
+  {
+   "drl": "DRL_learn",
+   "delta": 0.18952855758508924,
+   "ci_lo": 0.15571823609206942,
+   "ci_hi": 0.22467116773656243
+  }
+ ]
+}

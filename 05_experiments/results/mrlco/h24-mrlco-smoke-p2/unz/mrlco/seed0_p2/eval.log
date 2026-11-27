@@ -1,0 +1,282 @@
+Logging to ./meta_evaluate_ppo_log/task_offloading
+calculate baseline solution======
+avg greedy solution:  -5.326296975575445
+avg greedy solution:  802.4605928660801
+avg greedy solution:  808.9166261023114
+
+avg all remote solution:  1052.0136239681242
+
+avg all local solution:  1478.0573242759704
+
+ ---------------- Iteration 0 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  0.2304726530119409
+average value losses:  4.782133006755218
+-------------------------------
+| Average latency, | 875      |
+| Average reward,  | -5.83    |
+| EnvExecTime      | 0.311    |
+| Itr              | 0        |
+| PolicyExecTime   | 1.63     |
+-------------------------------
+
+ ---------------- Iteration 1 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  0.026688004196060957
+average value losses:  3.840208049173708
+-------------------------------
+| Average latency, | 1.35e+03 |
+| Average reward,  | -9.01    |
+| EnvExecTime      | 0.28     |
+| Itr              | 1        |
+| PolicyExecTime   | 1.44     |
+-------------------------------
+
+ ---------------- Iteration 2 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  0.02318627597120257
+average value losses:  0.9455198748612109
+-------------------------------
+| Average latency, | 1.41e+03 |
+| Average reward,  | -9.45    |
+| EnvExecTime      | 0.271    |
+| Itr              | 2        |
+| PolicyExecTime   | 1.44     |
+-------------------------------
+
+ ---------------- Iteration 3 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.004186218026601928
+average value losses:  0.6667481318668084
+-------------------------------
+| Average latency, | 1.38e+03 |
+| Average reward,  | -9.22    |
+| EnvExecTime      | 0.278    |
+| Itr              | 3        |
+| PolicyExecTime   | 1.45     |
+-------------------------------
+
+ ---------------- Iteration 4 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.006215172762304176
+average value losses:  0.4825663018373796
+-------------------------------
+| Average latency, | 1.38e+03 |
+| Average reward,  | -9.22    |
+| EnvExecTime      | 0.276    |
+| Itr              | 4        |
+| PolicyExecTime   | 1.42     |
+-------------------------------
+
+ ---------------- Iteration 5 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.010266953201125159
+average value losses:  0.41908203286153295
+-------------------------------
+| Average latency, | 1.36e+03 |
+| Average reward,  | -9.11    |
+| EnvExecTime      | 0.274    |
+| Itr              | 5        |
+| PolicyExecTime   | 1.39     |
+-------------------------------
+
+ ---------------- Iteration 6 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.013286333212795676
+average value losses:  0.41371918515658673
+-------------------------------
+| Average latency, | 1.34e+03 |
+| Average reward,  | -8.95    |
+| EnvExecTime      | 0.279    |
+| Itr              | 6        |
+| PolicyExecTime   | 1.42     |
+-------------------------------
+
+ ---------------- Iteration 7 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.013540551060649718
+average value losses:  0.41082840753190314
+-------------------------------
+| Average latency, | 1.32e+03 |
+| Average reward,  | -8.79    |
+| EnvExecTime      | 0.282    |
+| Itr              | 7        |
+| PolicyExecTime   | 1.4      |
+-------------------------------
+
+ ---------------- Iteration 8 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.01769045354039581
+average value losses:  0.42947780386901196
+-------------------------------
+| Average latency, | 1.29e+03 |
+| Average reward,  | -8.65    |
+| EnvExecTime      | 0.284    |
+| Itr              | 8        |
+| PolicyExecTime   | 1.41     |
+-------------------------------
+
+ ---------------- Iteration 9 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.013746849182176828
+average value losses:  0.3556312716301577
+-------------------------------
+| Average latency, | 1.27e+03 |
+| Average reward,  | -8.51    |
+| EnvExecTime      | 0.29     |
+| Itr              | 9        |
+| PolicyExecTime   | 1.39     |
+-------------------------------
+
+ ---------------- Iteration 10 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.015642808652540415
+average value losses:  0.3844781976055216
+-------------------------------
+| Average latency, | 1.25e+03 |
+| Average reward,  | -8.33    |
+| EnvExecTime      | 0.294    |
+| Itr              | 10       |
+| PolicyExecTime   | 1.41     |
+-------------------------------
+
+ ---------------- Iteration 11 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.012220371817813519
+average value losses:  0.40095395456861566
+-------------------------------
+| Average latency, | 1.22e+03 |
+| Average reward,  | -8.18    |
+| EnvExecTime      | 0.298    |
+| Itr              | 11       |
+| PolicyExecTime   | 1.4      |
+-------------------------------
+
+ ---------------- Iteration 12 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.009939743182909343
+average value losses:  0.36327983714916096
+-------------------------------
+| Average latency, | 1.21e+03 |
+| Average reward,  | -8.07    |
+| EnvExecTime      | 0.3      |
+| Itr              | 12       |
+| PolicyExecTime   | 1.41     |
+-------------------------------
+
+ ---------------- Iteration 13 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.006892851982869344
+average value losses:  0.39371867073170935
+-------------------------------
+| Average latency, | 1.19e+03 |
+| Average reward,  | -7.95    |
+| EnvExecTime      | 0.307    |
+| Itr              | 13       |
+| PolicyExecTime   | 1.41     |
+-------------------------------
+
+ ---------------- Iteration 14 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.004720615711707023
+average value losses:  0.3718615783217512
+-------------------------------
+| Average latency, | 1.19e+03 |
+| Average reward,  | -7.93    |
+| EnvExecTime      | 0.308    |
+| Itr              | 14       |
+| PolicyExecTime   | 1.4      |
+-------------------------------
+
+ ---------------- Iteration 15 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.006874016612584209
+average value losses:  0.3799963573246827
+-------------------------------
+| Average latency, | 1.17e+03 |
+| Average reward,  | -7.84    |
+| EnvExecTime      | 0.308    |
+| Itr              | 15       |
+| PolicyExecTime   | 1.39     |
+-------------------------------
+
+ ---------------- Iteration 16 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.005492169705519947
+average value losses:  0.3703190857245598
+-------------------------------
+| Average latency, | 1.17e+03 |
+| Average reward,  | -7.81    |
+| EnvExecTime      | 0.308    |
+| Itr              | 16       |
+| PolicyExecTime   | 1.39     |
+-------------------------------
+
+ ---------------- Iteration 17 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.007320829467376532
+average value losses:  0.4086984193619387
+-------------------------------
+| Average latency, | 1.16e+03 |
+| Average reward,  | -7.74    |
+| EnvExecTime      | 0.309    |
+| Itr              | 17       |
+| PolicyExecTime   | 1.39     |
+-------------------------------
+
+ ---------------- Iteration 18 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.007193662398667246
+average value losses:  0.40859888769962177
+-------------------------------
+| Average latency, | 1.16e+03 |
+| Average reward,  | -7.76    |
+| EnvExecTime      | 0.306    |
+| Itr              | 18       |
+| PolicyExecTime   | 1.35     |
+-------------------------------
+
+ ---------------- Iteration 19 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.006730067218872315
+average value losses:  0.3739133037534761
+-------------------------------
+| Average latency, | 1.15e+03 |
+| Average reward,  | -7.7     |
+| EnvExecTime      | 0.31     |
+| Itr              | 19       |
+| PolicyExecTime   | 1.38     |
+-------------------------------
+
+ ---------------- Iteration 20 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average policy losses:  -0.0060859386389500204
+average value losses:  0.37391466491016345
+-------------------------------
+| Average latency, | 1.14e+03 |
+| Average reward,  | -7.62    |
+| EnvExecTime      | 0.313    |
+| Itr              | 20       |
+| PolicyExecTime   | 1.39     |
+-------------------------------

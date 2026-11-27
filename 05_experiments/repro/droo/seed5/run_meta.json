@@ -1,0 +1,12 @@
+{
+ "policy": "droo",
+ "seed": 5,
+ "frames": null,
+ "wall_s": 103.88623571395874,
+ "python": "3.12.16",
+ "numpy": "2.2.6",
+ "torch": "2.7.1",
+ "machine": "arm64",
+ "processor": "arm",
+ "platform": "macOS-26.6.2-arm64-arm-64bit"
+}

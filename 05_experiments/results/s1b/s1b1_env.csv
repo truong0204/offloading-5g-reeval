@@ -1,0 +1,15 @@
+channel,protocol,csi,env,DRL_frozen,DRL_learn,H2,H3
+IID,ST,causal,IID,39.88,39.97,30.89,30.31
+IID,ST,genie,IID,20.44,20.25,16.93,16.12
+TRACE,LEO,causal,E1_Verizon_walk,38.59,38.53,29.5,28.12
+TRACE,LEO,causal,E3_TMoNSA_walk,15.41,15.29,9.99,8.33
+TRACE,LEO,causal,E4_private_static,7.98,7.91,5.7,4.98
+TRACE,LEO,genie,E1_Verizon_walk,26.48,26.35,19.75,18.55
+TRACE,LEO,genie,E3_TMoNSA_walk,9.05,8.99,6.14,5.14
+TRACE,LEO,genie,E4_private_static,7.35,7.48,5.28,4.42
+TRACE,ST,causal,E1_Verizon_walk,39.86,40.07,29.5,28.66
+TRACE,ST,causal,E3_TMoNSA_walk,14.06,13.94,9.99,8.66
+TRACE,ST,causal,E4_private_static,7.65,7.51,5.7,4.99
+TRACE,ST,genie,E1_Verizon_walk,28.32,28.13,19.75,18.63
+TRACE,ST,genie,E3_TMoNSA_walk,8.29,8.3,6.14,5.36
+TRACE,ST,genie,E4_private_static,7.01,6.99,5.28,4.45

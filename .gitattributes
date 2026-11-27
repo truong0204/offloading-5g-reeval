@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.py text diff=python
+*.md text
+*.csv text
+*.bib text
+*.png binary
+*.pdf binary
+uv.lock text -diff linguist-generated

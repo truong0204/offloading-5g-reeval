@@ -1,0 +1,3 @@
+comparison,n_traces,n_envs,tau_b,ci_lo,ci_hi,rank_ST,rank_other
+ST vs LEO,33,4,0.8666666666666666,0.8666666666666666,0.9999999999999999,H1 < H3 < H2 < DRL < H4a < H4b,H3 < H1 < H2 < DRL < H4a < H4b
+ST vs DR,33,4,0.8666666666666666,0.8666666666666666,0.9999999999999999,H1 < H3 < H2 < DRL < H4a < H4b,H3 < H1 < H2 < DRL < H4a < H4b

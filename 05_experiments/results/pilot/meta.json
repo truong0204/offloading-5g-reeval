@@ -1,0 +1,9 @@
+{
+ "G2_stop": false,
+ "python": "3.12.16",
+ "numpy": "2.2.6",
+ "platform": "macOS-26.6.2-arm64-arm-64bit",
+ "cpu": "arm",
+ "n_jobs": 7,
+ "seeds": 10
+}

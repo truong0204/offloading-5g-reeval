@@ -1,0 +1,54 @@
+Logging to ./meta_offloading20_log-inner_step1/
+avg greedy solution:  822.6256388679877
+
+avg all remote solution:  1288.099251163834
+
+avg all local solution:  1430.6968247202826
+
+H24: restored all variables + RNG state from /tmp/mrlco/seed0_p2/h24_ckpt
+
+ ---------------- Iteration 2 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  2.517700176118964e-09
+average value losses:  7.799288415908814
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 825      |
+| Average latency,        | 1.14e+03 |
+| Average reward,         | -8       |
+| AverageDiscountedReturn | -6.88    |
+| AverageReturn           | -7.46    |
+| EnvExecTime             | 1.38     |
+| Itr                     | 2        |
+| MaxReturn               | -3.35    |
+| MinReturn               | -12.2    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.14     |
+| StdReturn               | 1.28     |
+--------------------------------------
+
+ ---------------- Iteration 3 ----------------
+Sampling set of tasks/goals for this meta-batch...
+Processing samples...
+average task losses:  3.662109299140681e-09
+average value losses:  7.712106800079345
+Evaluate the one-step update for sub-task policy
+Optimizing policy...
+async core policy to meta-policy
+--------------------------------------
+| Average greedy latency, | 830      |
+| Average latency,        | 1.1e+03  |
+| Average reward,         | -7.73    |
+| AverageDiscountedReturn | -7.24    |
+| AverageReturn           | -7.86    |
+| EnvExecTime             | 1.35     |
+| Itr                     | 3        |
+| MaxReturn               | -3.84    |
+| MinReturn               | -12.3    |
+| NumTrajs                | 10000    |
+| PolicyExecTime          | 7.24     |
+| StdReturn               | 1.25     |
+--------------------------------------
