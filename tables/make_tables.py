@@ -113,9 +113,41 @@ def t_k3():
     return L + [""]
 
 
+def t_e9():
+    """Table E.9. p95 column from the sources of Tables 3-4 and Sections 6.2-6.3 (one interval per quantity in the
+    paper); the other columns from the post hoc results (results/s3f/, amendment v1.12, a different bootstrap seed)."""
+    b3 = pd.read_csv(RES / "s3f" / "b3_secondary_metrics.csv")
+    k1 = pd.read_csv(RES / "s1g" / "k1_paper_k1.csv")
+    s4 = pd.read_csv(RES / "s1b" / "s1b4_rref.csv").query("rref == 'median' and ref == 'H2'")
+    s4 = s4[s4.env.isna()].iloc[0]
+    s6 = pd.read_csv(RES / "s1b" / "s1b6_tests.csv").query("stratum == 'dynamic'").set_index("csi")
+    sh = pd.read_csv(RES / "s1h" / "s1h_tests.csv").iloc[0]
+
+    def k1row(csi, released):
+        r = k1[(k1.csi == csi) & (k1.drl == "DRL_frozen")].iloc[0]
+        return (r.delta_s1b1, r.ci_lo_s1b1, r.ci_hi_s1b1) if released else (r.delta, r.ci_lo, r.ci_hi)
+    rows = [("Original channel, released, current (%)", "Table 3 released genie DRL_frozen", k1row("genie", True)),
+            ("Original channel, released, one frame old (%)", "Table 3 released causal DRL_frozen", k1row("causal", True)),
+            ("Original channel, paper-stated, current (%)", "Table 3 paper genie DRL_frozen", k1row("genie", False)),
+            ("Original channel, paper-stated, one frame old (%)", "Table 3 paper causal DRL_frozen", k1row("causal", False)),
+            ("Traces, headline (%)", "headline (S1b-4 median, causal, ST, 23 traces)", (s4.delta, s4.ci_lo, s4.ci_hi)),
+            ("d, released, one frame old (pp)", "Table 4 d released causal", (s6.loc["causal", "d_est"], s6.loc["causal", "d_lo"], s6.loc["causal", "d_hi"])),
+            ("d, paper-stated, one frame old (pp)", "Table 4 d paper causal", (sh.d_est, sh.d_lo, sh.d_hi)),
+            ("d, released, current (pp)", "Table 4 d released genie", (s6.loc["genie", "d_est"], s6.loc["genie", "d_lo"], s6.loc["genie", "d_hi"]))]
+    L = ["## Table E.9 (secondary metrics; LyDROO vs H2, % or pp; processed data < 0: LyDROO processes less)", "",
+         "| row | p95 delay | mean delay | mean backlog | processed data |", "|---|---|---|---|---|"]
+    for lab, item, p95 in rows:
+        cells = [pct(*p95, sign=False)]
+        for met in ("mean delay", "mean backlog", "computation rate"):
+            r = b3[(b3["item"] == item) & (b3.metric == met)].iloc[0]
+            cells.append(pct(r.est, r.lo, r.hi, sign=False))
+        L.append(f"| {lab} | " + " | ".join(cells) + " |")
+    return L + ["", "p95 column: sources of Tables 3-4 and Sections 6.2-6.3; other columns: results/s3f/ (post hoc, v1.12).", ""]
+
+
 def main():
     L = ["# Manuscript tables regenerated from 05_experiments/results/", ""]
-    for f in (t_g3, t_k1, t_trace, t_k2, t_a2, t_k3):
+    for f in (t_g3, t_k1, t_trace, t_k2, t_a2, t_k3, t_e9):
         L += f()
     out = Path(__file__).with_name("tables.md")
     out.write_text("\n".join(L) + "\n")
