@@ -1,4 +1,4 @@
-"""S4c runs (prereg v1.14, 05_experiments/prereg.md): shuffled-twin design (S1b-6) under a rate-preserving linear mapping
+"""S4c runs (prereg v1.14, 05_experiments/prereg.md): shuffled-twin design (S1b-6) under the gain-proportional mapping (named 'linear' in prereg v1.14; renamed in v1.15)
 (B4) and at a lower arrival load (B3). Released settings, one-frame-old channel state, median R_ref, 13 walking traces x
 10 seeds x arms T/S, DRL frozen at test vs H2 (V = 20). Only the channel mapping (B4) or the arrival load (B3) differs
 from s1b.job_s6.
@@ -40,7 +40,7 @@ def walking_units():
 
 
 def trace_to_h_linear(rate_mbps, r_ref):
-    """B4 rate-preserving linear mapping: h_i(t) = hbar_i * r(t + o_i) / r_ref, same circular offsets as
+    """B4 gain-proportional mapping (Eq. 11; 'linear' in prereg v1.14): h_i(t) = hbar_i * r(t + o_i) / r_ref, same circular offsets as
     lyenv.trace_to_h and the same SNR floor S_MIN (h >= S_MIN * N0 / P_MAX)."""
     T = len(rate_mbps)
     off = (np.arange(L.N) * (T // L.N)) % T
@@ -92,7 +92,7 @@ def job_twin(part, name, tid, seed, arm, mapping, lam):
 
 def job_select(tid, seed, lam):
     """B3 step 1: H2 on a window of the TRAINING half with the length of the test segment (first len(seg) frames of
-    the training half), median mapping, causal; returns its censored share. No test-segment frame is read beyond its length."""
+    the training half), rate mapping with median normalisation, causal; returns its censored share. No test-segment frame is read beyond its length."""
     import t6
     L.LAMBDA = float(lam)
     U = {u["trace_id"]: u for u in t6.units()}
@@ -192,7 +192,7 @@ def analyze_select():
                              median_p95=("p95", "median"), runs=("p95", "size")).reset_index().sort_values("lam", ascending=False)
     ok = S[S.mean_cens_pct < 1.0]
     lam = float(ok.lam.max()) if len(ok) else None
-    txt = ("# B3 step 1: lambda' on training-half windows (H2, median mapping, causal; prereg v1.14)\n\n" + md(S.round(3), False)
+    txt = ("# B3 step 1: lambda' on training-half windows (H2, rate mapping, median normalisation, causal; prereg v1.14)\n\n" + md(S.round(3), False)
            + f"\n**lambda' = {lam}**" + ("" if lam else " (no value qualifies: STOP, report to Cowork)") + "\n")
     (OUT / "B3_SELECT_REPORT.md").write_text(txt)
     print(txt)
@@ -207,7 +207,7 @@ def main():
     if a.cmd == "run4":
         _pool(twin_tasks("b4", "linear", LAM_ORIG), a.jobs, "B4")
     elif a.cmd == "analyze4":
-        analyze("b4", "B4: shuffled twin under the rate-preserving linear mapping", 700)
+        analyze("b4", "B4: shuffled twin under the gain-proportional mapping", 700)
     elif a.cmd == "select3":
         _pool([("b3_select", f"{u['trace_id']}__{s}__{lam}", job_select, (u["trace_id"], s, lam))
                for u in walking_units() for s in SEEDS for lam in LAM_GRID], a.jobs, "B3 select")

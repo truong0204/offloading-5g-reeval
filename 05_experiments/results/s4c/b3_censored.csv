@@ -1,0 +1,9 @@
+env,arm,policy,mean,max
+E1_Verizon_walk,S,DRL_frozen,1.74,7.98
+E1_Verizon_walk,S,H2,1.2,3.74
+E1_Verizon_walk,T,DRL_frozen,1.48,4.14
+E1_Verizon_walk,T,H2,1.15,2.67
+E3_TMoNSA_walk,S,DRL_frozen,0.48,0.67
+E3_TMoNSA_walk,S,H2,0.41,0.53
+E3_TMoNSA_walk,T,DRL_frozen,0.52,0.69
+E3_TMoNSA_walk,T,H2,0.42,0.65
