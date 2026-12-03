@@ -1,11 +1,12 @@
-"""Figures 1-4 of the manuscript, generated only from committed result files (no new runs).
+"""Figures of the manuscript, generated only from committed result files (no new runs).
 
-    uv run python figures/make_figs.py        # -> figures/f1_rref.pdf ... f4_ktraj.pdf
+    uv run python figures/make_figs.py        # -> figures/f1_rref.pdf ... f5_pertrace.pdf
 
 F1  Δ_DRL vs R_REF ∈ {25, 50, median, 100}      results/s1b/s1b4_rref.csv (ref = H2, pooled over 23 traces)
 F2  Δ_DRL vs block length L ∈ {1, 5, 20, ∞}       results/s1d/l3_tests.csv (walking environments, 13 traces)
-F3  p95 vs critic budget B, two mappings          med: results/s1b/s1b2_means.csv + results/s1d/l1_means.csv (CD-budget, H2)
+F3  p95 vs critic budget B, two normalisation constants          med: results/s1b/s1b2_means.csv + results/s1d/l1_means.csv (CD-budget, H2)
                                                   R_REF 50: results/t6/phase_a2_means.csv + results/s1b/s1b2_means.csv (LEO)
+F5  per walking trace: p95 by policy and arm, and d   results/s4c/a5_per_trace.csv
 F4  adaptive K per 1 000 frames, every seed       results/s1g/k3 (released = A0, standard Adam = A1, Eq. (28) as printed = A2)
                                                   results/s1f/k3 (paper-stated settings)
 Palette: four categorical colours, checked (CVD ΔE ≥ 9.1); identity is
@@ -42,19 +43,62 @@ def save(fig, name):
 
 
 def f1():
+    """A9 (S4c): points with error bars, no connecting line; the per-environment median normalisation is a separate symbol,
+    set apart from the numeric R_ref values."""
     d = pd.read_csv(RES / "s1b" / "s1b4_rref.csv")
     d = d[(d.ref == "H2") & d.env.isna()].set_index("rref")
-    order = ["25", "50", "median", "100"]
-    d = d.loc[order]
-    x = np.arange(len(order))
-    fig, ax = plt.subplots(figsize=(3.4, 2.5))
-    ax.errorbar(x, 100 * d.delta, yerr=[100 * (d.delta - d.ci_lo), 100 * (d.ci_hi - d.delta)], color=C[0], marker="o",
-                capsize=3, linewidth=2)
-    ax.set_xticks(x, ["25", "50\n(prereg.)", "median\n(headline)", "100"])
+    fig, ax = plt.subplots(figsize=(3.6, 2.5))
+    num = d.loc[["25", "50", "100"]]
+    x = np.array([0, 1, 2])
+    ax.errorbar(x, 100 * num.delta, yerr=[100 * (num.delta - num.ci_lo), 100 * (num.ci_hi - num.delta)], color=C[0],
+                marker="o", linestyle="none", capsize=3, linewidth=1.5)
+    med = d.loc["median"]
+    ax.errorbar([3.4], [100 * med.delta], yerr=[[100 * (med.delta - med.ci_lo)], [100 * (med.ci_hi - med.delta)]],
+                color=C[1], marker="D", linestyle="none", capsize=3, linewidth=1.5)
+    ax.axvline(2.7, color=GRID, linewidth=1.2)
+    ax.set_xticks([0, 1, 2, 3.4], ["25", "50\n(pre-specified)", "100", "environment\nmedian\n(headline)"])
+    ax.set_xlim(-0.5, 3.9)
     ax.set_xlabel(r"$R_{\mathrm{ref}}$ (Mbit/s)")
     ax.set_ylabel(r"$\Delta_{\mathrm{DRL}}$ vs H2, p95 (%)")
     ax.axhline(0, color=MUTED, linewidth=0.8)
     save(fig, "f1_rref")
+
+
+def f5():
+    """A5 (S4c, prereg v1.14): per walking trace, p95 (mean over 10 seeds) of LyDROO and H2 on intact (T) and shuffled (S)
+    arms, and the trace's d; released settings, one-frame-old channel state. results/s4c/a5_per_trace.csv.
+    S4d: right panel adds the trace's d under the gain-proportional mapping (B4, results/s4c/b4_per_trace.csv)."""
+    d = pd.read_csv(RES / "s4c" / "a5_per_trace.csv").sort_values(["env", "test"]).reset_index(drop=True)
+    def short(e, t):
+        parts = t.split("_")
+        tail = "_".join(parts[-2:]) if parts[-1].startswith("s") and parts[-1][1:].isdigit() else parts[-1]
+        return ("E1 " if e.startswith("E1") else "E3 ") + tail.replace("_", " ")
+    lab = [short(e, t) for e, t in zip(d.env, d.test)]
+    y = np.arange(len(d))[::-1]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.8, 3.7), sharey=True, gridspec_kw={"width_ratios": [2.2, 1]})
+    for pol, col, mk, name in (("DRL_frozen", C[0], "o", "LyDROO"), ("H2", C[1], "s", "H2")):
+        a.scatter(d[f"{pol}_T"], y + 0.12, color=col, marker=mk, s=26, label=f"{name}, intact (T)", zorder=3)
+        a.scatter(d[f"{pol}_S"], y - 0.12, facecolors="white", edgecolors=col, marker=mk, s=26, linewidths=1.3,
+                  label=f"{name}, shuffled (S)", zorder=3)
+    a.set_xscale("log")
+    a.set_xticks([10, 20, 50, 100, 200], ["10", "20", "50", "100", "200"])
+    a.minorticks_off()
+    a.set_xlabel("p95 delay (s), mean over seeds")
+    a.set_yticks(y, lab, fontsize=7.5)
+    g = pd.read_csv(RES / "s4c" / "b4_per_trace.csv")[["env", "test", "d"]].rename(columns={"d": "d_gain"})
+    d = d.merge(g, on=["env", "test"], how="left")       # S4d: B4 per-trace d (gain-proportional mapping)
+    b.scatter(d.d_pp, y + 0.12, color=INK, marker="o", s=22, zorder=3, label="$d$, rate mapping")
+    b.scatter(d.d_gain, y - 0.12, facecolors="white", edgecolors=INK, marker="D", s=20, linewidths=1.2, zorder=3,
+              label="$d$, gain-proportional")
+    b.axvline(0, color=MUTED, linewidth=0.8)
+    b.set_xlabel("$d$ (pp)")
+    h, l = a.get_legend_handles_labels()
+    h2, l2 = b.get_legend_handles_labels()
+    fig.legend(h + h2, l + l2, loc="lower center", ncol=3, fontsize=7.5)
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.savefig(OUT / "f5_pertrace.pdf")
+    fig.savefig(OUT / "f5_pertrace.png", dpi=200)
+    plt.close(fig)
 
 
 def f2():
@@ -137,6 +181,6 @@ def f4():
 
 
 if __name__ == "__main__":
-    for f in (f1, f2, f3, f4):
+    for f in (f1, f2, f3, f4, f5):
         f()
         print("done", f.__name__)

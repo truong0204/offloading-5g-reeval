@@ -1,0 +1,259 @@
+# H24 · Pre-registration (v1, 2026-11-21)
+
+Trạng thái: **v1** — v0 (commit 9df1618) khoá G3 và pilot P; **v1 khoá pha A và pha D của T6** (mục M). Pha B (DROO trên mô hình WPMEC gốc) và pha C (MRLCO trên Kaggle/Colab) sẽ được khoá bằng bản sửa đổi riêng trước khi chạy.
+Commit chứa file này phải có trước mọi lần chạy trên đoạn/nhóm test. Hash: xem `STATUS.md`.
+
+## G3 — Ngưỡng tái lập (khoá)
+
+- Chỉ số tái lập là **chỉ số chính mà bài gốc báo cáo**, trên **setting gốc**, bằng **code gốc** (không sửa file nguồn; chỉ runner, xem `04_code/third_party/PATCHES.md`), 10 seed.
+- **Ngưỡng: lệch tương đối ≤ 10 %** giữa trung bình 10 seed và con số trong bài. Nếu bài chỉ cho một cận ("over 99.5 %"), điều kiện là trung bình tái lập thoả cận đó trong phạm vi 10 % của khoảng cách tới giá trị lý tưởng.
+- Nếu bài chỉ cho kết quả **định tính / qua hình**, các tiêu chí định lượng sau thay thế, công bố trước:
+  - LyDROO (Fig. 5, λ=3 Mbps, γ=0,08 W, 10 000 frame): (i) công suất TB mỗi WD trong 2 500 frame cuối ≤ 0,08 × 1,10 W; (ii) tốc độ xử lý TB mỗi WD trong 2 500 frame cuối trong ±10 % của λ; (iii) độ dốc hồi quy tuyến tính của hàng đợi TB trong 2 500 frame cuối < 1 % λ mỗi frame (0,03 Mb/frame).
+- Chính sách không đạt, hoặc không chạy được / không có con số gốc để so → **ra khỏi bảng chính**, vào phụ lục kèm lý do.
+
+## P — Pilot T4 (khoá)
+
+**Mục đích:** cổng G2 (có hiệu ứng đáng viết không). Kết quả pilot **không** được dùng để chọn thiết kế/siêu tham số cho T6 ngoài quyết định G2.
+
+**Dữ liệu:** SIGCOMM21 MN-Wild UL (TCP backlogged), loader `h24.traces` (khoảng trống ≤ 5 s giữ bậc thang).
+- Nhóm GV = Verizon DEFAULT, 2021-01-20: run 197, 199. Nhóm GT = T-Mobile SA, 2021-01-24: run 20078, 20079.
+- **4 run này bị "đốt" (burned)**: trong T6, mọi kết quả trên nhóm test phải báo cả hai bản: (a) đủ 6 phiên, (b) bỏ 2 phiên Verizon-2021-01-20 và T-Mobile-SA-2021-01-24. Bản (b) là bản chính.
+- Trước commit này, chỉ 400 frame đầu của run 197 và 20079 (thuộc vùng huấn luyện same-trace) đã được dùng để smoke-test; không frame nào của đoạn test (≥ 0,6 T) đã được chạy.
+
+**Mô hình hệ thống:** LyDROO gốc (Bi et al. 2021), chỉ thay quá trình kênh, xem `04_code/src/h24/lyenv.py`:
+- R_i(t) = R̄_i · r(t + o_i) / 50 Mbps; s_i = 2^{R_i v_u / W} − 1; h_i = s_i N0 / P_max; SNR sàn 1e−3; o_i = i·⌊T/N⌋ (dịch vòng).
+- Nhân quả: mọi chính sách lập kế hoạch với ĥ(t) = h(t−1); bit thực tế dùng h(t) với công suất/thời lượng đã lập.
+- Lý do chọn DRL = LyDROO thay vì DROO: DROO gốc (WPMEC) không có hàng đợi, nên không có latency/năng lượng mỗi task. Actor của LyDROO chính là DROO (MemoryDNN + quantization + critic).
+
+**Giao thức:** với mỗi trace test B (4 trace), **đoạn test cố định** = frame [0,6T, T) của B.
+- ST: huấn luyện trên [0, 0,5T) của B (đệm [0,5T, 0,6T) ≥ cửa sổ trạng thái 1 frame).
+- LTO: huấn luyện trên cả 2 trace của nhóm còn lại.
+- DRL: học online 10 000 frame (lặp dữ liệu huấn luyện), rồi **đóng băng** khi test. H2: V=20. H3: V ∈ {5,10,20,40,80} chọn trên dữ liệu huấn luyện (min p95 với công suất TB ≤ 0,084 W).
+- Seed: 10 (khởi tạo actor + arrivals huấn luyện). Arrivals test của seed k dùng chung cho mọi chính sách và cả hai giao thức (common random numbers).
+
+**Chỉ số:** p95 trễ mỗi lô dữ liệu đến (FIFO lỏng trên hàng đợi từng WD; "task" = lô đến trong một frame của một WD; lô chưa xong ở cuối đoạn test nhận trễ kiểm duyệt T − t), năng lượng mỗi Mbit xử lý.
+Δp95_rel = (p95_LTO − p95_ST) / p95_ST, ghép cặp theo (trace, seed). CI 95 %: bootstrap phân tầng (trace rồi seed trong trace), 10 000 lần.
+
+**Luật G2 (khoá):** DỪNG nếu, với **cả 3** chính sách, |Δp95_rel| < 5 % **và** CI 95 % chứa 0. Ghi chú công bố trước: H2 không học nên Δ ≡ 0 theo cấu trúc; điều kiện G2 thực chất do DRL và H3 quyết định.
+
+## M — Thực nghiệm đầy đủ T6 (v1, KHOÁ cho pha A và D)
+
+Quyết định nền: `00_plan/DECISIONS_S1.md` (Q1–Q4), Q5 = có (MRLCO trên Kaggle/Colab), Q6 = (c).
+Code: `05_experiments/t6.py` (pha A), `04_code/src/h24/{lyenv,relax,oracle}.py`. Mọi hằng số dưới đây là giá trị trong code tại commit khoá.
+
+### Dữ liệu và đơn vị test
+- UL backlogged: SIGCOMM21 MN-Wild + TARGET-X/WZL. Đơn vị test = đoạn trace ≥ 250 s → **33 trace** trong 4 môi trường:
+  E1 Verizon-đi bộ (12), E2 T-Mobile SA-đi bộ (6), E3 T-Mobile NSA+LTE-đi bộ (5), E4 private-tĩnh (10).
+- **Tập chính = 23 trace** không thuộc 2 phiên bị đốt (Verizon 2021-01-20; T-Mobile SA 2021-01-24). Hệ quả: E2 không có trace test trong tập chính (chỉ làm nguồn huấn luyện). Tập đủ 33 trace báo như kiểm tra độ vững.
+- Đoạn test của mỗi trace cố định: frame [0,6T, T). Không chuẩn hoá theo thống kê nào; ánh xạ kênh R_REF = 50 Mbps cố định.
+
+### Giao thức (tập huấn luyện → các trace test được đánh giá)
+- **ST**: [0, 0,5T) của chính trace → trace đó.
+- **LEO (leave-environment-out, chính)**: toàn bộ trace của **một** môi trường nguồn e → mọi trace test thuộc môi trường ≠ e. Giá trị LEO của một trace test = trung bình qua các môi trường nguồn ≠ môi trường của nó.
+- **DR**: ghép các khúc 100 s của mọi trace thuộc môi trường ≠ e, thứ tự xáo cố định (seed 0) → các trace test của e.
+- DRL: luồng huấn luyện = tập huấn luyện lặp/cắt đúng 10 000 frame; test **đóng băng**.
+- H1/H3 tinh chỉnh và chọn "heuristic tốt nhất" trên **2 000 frame đầu của tập huấn luyện** (hoặc toàn bộ nếu ngắn hơn), arrivals seed 10 000, không phụ thuộc seed DRL:
+  H1 α ∈ {0,2; 0,5; 0,8} (EWMA trên miền tốc độ), H3 V ∈ {5, 10, 20, 40, 80}; tiêu chí: p95 nhỏ nhất với công suất TB ≤ 0,084 W.
+  Heuristic tốt nhất = argmin p95 trên dữ liệu huấn luyện trong {H1(α*), H2, H3(V*), H4a, H4b}, ưu tiên các ứng viên đạt trần công suất.
+
+### Chính sách
+DRL = LyDROO (actor DROO; MemoryDNN gốc, OPN, K thích nghi), H1 EWMA-DPP (V=20), H2 persistence-DPP (V=20), H3 persistence-DPP (V*), H4a luôn local, H4b luôn offload. Tất cả dùng bộ cấp phát `Algo1_NUM` gốc.
+
+### CSI
+- Chính: **causal**, ĥ(t) dự báo từ H[0..t] (persistence hoặc EWMA).
+- Độ nhạy: **genie** (thấy h(t)), chỉ cho LEO, mọi chính sách (DRL huấn luyện cũng dưới genie). Không vào họ kiểm định.
+
+### Seed và chỉ số
+10 seed (khởi tạo actor + arrivals huấn luyện = seed; arrivals test = seed 90 000 + k, chung cho mọi chính sách/giao thức).
+Chỉ số mỗi (trace, seed, chính sách, giao thức): p95 trễ mỗi lô (FIFO, kiểm duyệt cuối đoạn), tổng backlog Σ Q, năng lượng/Mbit, công suất TB, tỉ lệ lô chưa phục vụ, tỉ số năng lượng WD lớn nhất / ngân sách.
+
+### Điểm cuối và thống kê (trên tập chính)
+- **E1**: xếp hạng 6 chính sách theo p95 trung bình (trace × seed); Kendall τ_b giữa ST và LEO, và giữa ST và DR. CI 95 % bootstrap phân tầng (môi trường → trace → seed), 2 000 lần. Báo cáo, không kiểm định.
+- **E2**: Δ = (p95_DRL − p95_best)/p95_best ghép cặp theo (trace, seed), best chọn trên dữ liệu huấn luyện của cùng giao thức. Trung bình, CI 95 % bootstrap phân tầng 10 000 lần, p hai phía bootstrap. **Họ Holm: {E2-ST, E2-LEO, E2-DR}**, α = 0,05. Phụ (ngoài họ): E2 tách động (E1, E3) vs tĩnh (E4).
+- **R2 oracle gap (N = 10)**: (Σ Q_policy − LB)/Σ Q_policy với LB = cận dưới LP (`relax.lower_bound`, K = 24, b_max = 1e4, ngân sách = 1,05 · 0,08 W · T mỗi WD). Chỉ báo cho các lượt có tỉ số năng lượng ≤ 1,05 (lượt vượt được đếm và báo riêng). Ghi rõ: **cận dưới, không phải oracle chính xác**.
+
+### Pha D — oracle chính xác cho mô hình 1 WD (Q6 phần a)
+- 23 trace tập chính × seed 0–4. WD 0 (d = 120 m) của ánh xạ kênh trên đoạn test; arrivals = cột 0 của lượt rút arrivals test.
+- Lưới: Δ = 1 Mbit, ε = 0,04 J; local f ∈ {0, 100, 200, 300} MHz; offload p ∈ {0,025; 0,05; 0,1} W; E_max = ⌊0,08 T / ε⌋.
+- J* = DP chính xác (`oracle.solve`). Chính sách online trên **cùng mô hình rời rạc**: DPP-1WD causal (ĥ = h(t−1); mỗi frame chọn hành động cực đại (Q + 1,5V)·b̂ − Y·ĝ, Y là hàng đợi năng lượng ảo; không cho phép hành động vượt ngân sách còn lại), V chọn trên vùng ST-train của cùng trace; DPP-1WD genie; H4a, H4b. Báo (J − J*)/J*, trung vị qua trace, CI bootstrap.
+- Ghi chú: với N = 1, DROO/LyDROO chỉ còn so 2 mode bằng critic, trùng với DPP-1WD, nên pha D **không** đo riêng DRL.
+
+### Không được thay đổi sau khi khoá
+Tập trace, đoạn test, lưới siêu tham số, seed, chỉ số, họ kiểm định. Mọi thay đổi → bản sửa đổi có ngày, commit trước khi chạy lại, và báo cả hai kết quả.
+
+## Sửa đổi v1.1 (2026-11-21) — pha D, trước mọi lần chạy pha D trên đoạn test
+
+Lý do: chạy thử khô **chỉ trên vùng ST-train** (không chạm đoạn test) cho thấy pha D như khoá ở v1 bị suy biến: một WD với λ = 3 Mbps có toàn bộ thời gian phát (tốc độ offload 10–40 Mbps ≫ tải), nên kênh không bao giờ ràng buộc. J* trùng nhau giữa các trace (356 ở cả TARGET-X và SIGCOMM21), và "luôn offload" đạt đúng tối ưu.
+Thay đổi:
+1. Thời gian phát của WD bị giới hạn **τ ≤ 1/N = 0,1 s mỗi frame** (phần chia công bằng của nó trong khung TDMA N = 10 của LyDROO). λ, P_max, γ, f_max giữ nguyên.
+2. Rời rạc hoá arrivals bằng **làm tròn tích luỹ** (a_t = ⌊ΣA/Δ⌋ − ⌊ΣA_{<t}/Δ⌋), bảo toàn tổng dữ liệu (sai lệch < 1 đơn vị). v1 không nêu cách làm tròn.
+Phần còn lại của pha D giữ nguyên v1. Pha A không bị ảnh hưởng.
+
+## Sửa đổi v1.2 (2026-11-21) — pha C: G3 cho MRLCO (trước khi có bất kỳ kết quả MRLCO nào)
+
+- Chạy trên Kaggle/Colab (Q5) bằng `04_code/repro/mrlco/H24_MRLCO_G3.ipynb` + `run_mrlco.py`: Python 3.7, TF 1.15.5 (code dùng `tf.contrib.seq2seq`, không chạy được trên TF 2). Setting gốc của repo: `meta_trainer.py` (n_itr = 2000, meta batch 10), rồi `meta_evaluator.py` (21 vòng tinh chỉnh trên `offload_random20_12`, 7 Mbps).
+- Bài gốc chỉ báo số trên hình (Fig. 6–8) và nhận định định tính (Sec. 5: "Overall, the Greedy algorithm has the highest latency, while the MRLCO obtains the lowest latency"). Không có bảng số để so ±10 %, nên **tiêu chí G3 thay thế** cho MRLCO:
+  (i) latency TB của MRLCO ở vòng tinh chỉnh cuối < latency greedy do chính evaluator in ra;
+  (ii) < all-local và < all-remote;
+  (iii) điều kiện (i)–(ii) đúng với trung bình qua seed **và** đúng ở ≥ 2/3 seed.
+  Báo thêm mức giảm so với greedy (%) để đặt cạnh "up to 25%" của abstract, nhưng **không** dùng làm điều kiện.
+- Seed: **3** (0, 1, 2) cho G3, do chi phí chưa biết. Bước timing 5 meta-iteration chạy trước; nếu chi phí cho phép, phần trace-driven (v1.3, chưa viết) sẽ dùng 10 seed như luật 6.
+- Thiết kế trace-driven của MRLCO (thay `bandwidth_up` hằng bằng trace) **chỉ** được viết và khoá ở v1.3 **sau khi** G3 của MRLCO qua.
+
+## Sửa đổi v1.3 (2026-11-21) — pha B: DROO trên mô hình WPMEC gốc (trước mọi lần chạy pha B trên đoạn test)
+
+- Lý do: luật 4 (giữ mô hình hệ thống của từng bài). DROO gốc không có hàng đợi; chỉ số gốc là computation rate chuẩn hoá Q̂. Code: `04_code/src/h24/wpmec.py`, `05_experiments/phase_b.py`.
+- Kênh: h_i(t) = h̄_i · r(t + o_i) / 50 Mbps, h̄_i = trung bình cột i của `data_10.mat` gốc; sàn 1e−3·h̄_i; o_i = i·⌊T/N⌋. (Giả định: độ lợi công suất tỉ lệ thuận với tốc độ đo; ghi trong Limitations.)
+- Chỉ số: Q̂(t) = Q(m_t, h(t)) / max_m Q(m, h(t)), mẫu số = vét cạn 2¹⁰ mode với kênh thật (tối ưu hindsight theo từng frame). Causal: quyết định với h(t−1); genie: với h(t).
+- Tập test: **chỉ tập chính** (23 trace). Tập huấn luyện như pha A (ST 23, LEO 4, DR 3). DROO: 10 seed, 10 000 frame, đóng băng khi test, các tham số khác như `mainPyTorch.py`. Genie: chỉ LEO.
+- Chính sách so sánh (tất định, không cần seed): CD (coordinate descent trên `bisection` gốc, chính benchmark DROO dùng), luôn local, luôn offload.
+- **E1-B:** xếp hạng {DROO, CD, all-local, all-offload} theo Q̂ trung bình; Kendall τ_b ST vs LEO, ST vs DR; CI bootstrap phân tầng 2 000 lần.
+- **E2-B:** ΔQ̂ = Q̂_DROO − Q̂_CD (hiệu tuyệt đối) ghép cặp theo (trace, seed); CI bootstrap phân tầng 10 000 lần; **họ Holm riêng của pha B** {ST, LEO, DR}.
+- Không đổi gì của pha A, C, D.
+
+## Sửa đổi v1.2a (2026-11-21) — pha C: chia huấn luyện MRLCO thành 2 phiên (trước mọi lần chạy đủ của MRLCO)
+
+- Lý do: đo trên Kaggle CPU được 28,5 s/meta-iteration → 2 000 vòng gốc ≈ 16 h, vượt giới hạn phiên 12 h (`05_experiments/results/mrlco/TIMING.md`). Người dùng chọn phương án "chia 2 phiên, lưu đủ trạng thái" (2026-11-21).
+- Phiên 1: vòng 0–999, rồi lưu **toàn bộ** biến TF (gồm trạng thái Adam) bằng `tf.compat.v1.train.Saver` và trạng thái RNG của python/numpy. Phiên 2: nạp lại ngay sau bước khởi tạo biến gốc, chạy vòng 1 000–1 999 (start_itr = 1000, n_itr = 2000), rồi chạy evaluator gốc.
+- Sai khác duy nhất so với một lượt liền mạch: dòng ngẫu nhiên phía op của TF khởi động lại ở phiên 2. Tiêu chí G3 (v1.2) và số seed (3) giữ nguyên.
+- Trước khi chạy đủ: một smoke test 2 + 2 vòng (cùng cơ chế) trên Kaggle để xác nhận lưu/nạp và evaluator chạy được; kết quả smoke không dùng cho G3.
+
+## Sửa đổi v1.4 (2026-11-21) — pha A2: so sánh cân bằng ngân sách critic (trước mọi lần chạy pha A2)
+
+Động cơ: phân tích **thăm dò** sau pha A (`results/t6/T6_PHASE_A_REPORT.md`, 9 lượt) gợi ý actor LyDROO đã huấn luyện ≈ chưa huấn luyện, và DRL gọi critic 20 lần/frame so với ≈ 30 của coordinate descent. Pha A2 kiểm định điều đó một cách xác nhận. Người dùng đồng ý chạy (2026-11-21). Code: `05_experiments/phase_a2.py`; chính sách mới trong `h24/lyenv.py` (`cd_budget`, `random_search`, `fixed_K`), có unit test kiểm số lần gọi critic đúng bằng ngân sách.
+
+- **Dữ liệu:** 23 trace tập chính × 10 seed; giao thức **ST** (DRL huấn luyện trên nửa đầu của chính trace — trường hợp thuận lợi nhất cho DRL). Lưu ý: 9 lượt thăm dò trước đó (3 trace × 3 seed) nằm trong tập này; kết quả xác nhận được báo cả có và không có 3 trace đó.
+- **Ngân sách critic B ∈ {2, 4, 10, 20}** lần gọi `Algo1_NUM` mỗi frame; V = 20; causal CSI; arrivals test seed 90 000 + k chung cho mọi chính sách.
+  - DRL-trained: actor sau 10 000 frame huấn luyện (K thích nghi như gốc khi huấn luyện), test với K cố định = B/2 (OPN trả 2K ứng viên).
+  - DRL-untrained: **cùng khởi tạo** `new_actor(seed)`, không huấn luyện, K = B/2.
+  - Random: tốt nhất trong B mode ngẫu nhiên đều (rng seed 70 000 + 100k + B).
+  - CD-budget: coordinate descent (cùng thứ tự lật như H2) dừng sau đúng B lần gọi.
+  - Tham chiếu: H2 đầy đủ (≈ 30 lần gọi/frame).
+- **Kiểm định (họ Holm, 8 phép):** với mỗi B,
+  - actor_B: Δ = (p95_trained − p95_untrained)/p95_untrained (Δ < 0: huấn luyện có ích);
+  - search_B: Δ = (p95_trained − p95_CD-budget)/p95_CD-budget (Δ < 0: DRL thắng CD cùng ngân sách).
+  Trung bình qua trace của trung bình qua seed; CI 95 % bootstrap phân tầng (môi trường → trace → seed) 10 000 lần; p hai phía bootstrap; Holm trên 8 phép.
+- **Điểm cuối chính:** actor_B20 và search_B20 (ngân sách mà LyDROO thực dùng ở pha A). Các B khác là thứ cấp nhưng nằm trong họ Holm.
+- Diễn giải được đăng ký trước: nếu actor_B20 không khác 0 (CI chứa 0) và search_B20 > 0 có ý nghĩa, kết luận là "trên trace đo thật, actor đã học của LyDROO không cải thiện so với khởi tạo ngẫu nhiên ở cùng ngân sách critic, và thua tìm kiếm có cấu trúc"; nếu actor_B20 < 0 có ý nghĩa thì giả thuyết thăm dò bị bác bỏ.
+
+## Sửa đổi v1.5 (2026-11-22) — S1b: trả lời phản biện S2 (`00_plan/REVIEW_S2.md`), trước mọi lần chạy S1b
+
+Nguồn: phản biện S2 (18 câu) và prompt S1b (`00_plan/PROMPT_S1b_ClaudeCode.md`). Luật cũ giữ nguyên.
+- Mọi mục dưới đây được khoá **trước** khi chạy bất kỳ lượt nào trên đoạn test, và trước mọi cửa sổ test i.i.d.
+- Code: `05_experiments/s1b.py`; `06_device/`; `h24/lyenv.py` (`iid_rician_h`, `r_ref`, `s_max`, `arrivals`, `q0/y0`); `h24/oracle.py` (`solve` có phục vụ một phần, `service_capacity`).
+- Chạy thử khô chỉ trên vùng huấn luyện hoặc instance tổng hợp nhỏ: `test_segment` bị thay bằng 60 frame cuối của nửa huấn luyện, và dùng 60 frame huấn luyện. Thử khô không sinh ra con số kết quả nào.
+- Thứ tự chạy: S1b-1 → analyze1 (cổng) → S1b-2 (nếu cổng cho phép) → S1b-3 → S1b-4. Ước tính khoảng 13 h trên 9 tiến trình.
+- Mọi bảng mới có cột "giờ test".
+
+### S1b-1 (câu 3, 4): đối chứng trên kênh gốc, và nhánh học tiếp khi test
+
+- **Kênh.**
+  - IID: kênh gốc của LyDROO, `racian_mec(h0, 0.3)·CHFACT`, i.i.d. giữa các frame và các WD, với h0 và khoảng cách như `LyDROO.py` (`lyenv.iid_rician_h`, generator riêng).
+  - TRACE: ánh xạ trace UL của pha A (R_REF = 50).
+- **CSI.**
+  - Bảng 2x2 chính dùng **genie**, tức kênh của frame hiện tại đã biết. Đây là giả định của bài gốc và của `LyDROO.py`.
+  - Lý do không dùng causal: với fading i.i.d., h(t−1) không mang thông tin gì về fading của h(t). Chạy "causal như pha A" trên IID khiến mọi chính sách lập kế hoạch bằng một mẫu kênh độc lập, nên bảng sẽ thoái hoá. Đây là sai khác có chủ ý so với chữ "đúng pipeline pha A" trong prompt S1b.
+  - Causal được báo ở các ô phụ, cho cả IID và TRACE.
+- **Cửa sổ test.**
+  - TRACE: đoạn test của pha A, tức 40 % cuối của 23 trace tập chính.
+  - IID: 23 cửa sổ, cửa sổ k có độ dài bằng đoạn test của trace thứ k (theo thứ tự `trace_id`). Kênh của cửa sổ k lấy từ seed 40 000 + k, cố định qua các seed, giống như trace cố định qua các seed.
+  - Arrivals test lấy từ seed 90 000 + seed, như pha A. Hàng đợi đầu cửa sổ rỗng, như pha A.
+- **Huấn luyện.**
+  - IID: 10 000 frame IID (kênh seed 30 000 + seed, arrivals rng(seed)).
+  - TRACE-ST: như pha A, 10 000 frame lặp nửa đầu của chính trace.
+  - TRACE-LEO: như pha A, 4 tập nguồn; kết quả theo (trace, seed) lấy trung bình qua các nguồn.
+  - DRL dùng 10 seed, `new_actor(seed)`.
+- **Hai nhánh DRL**, cùng một actor đã huấn luyện:
+  - (a) **đóng băng**: `learn=False`, như pha A;
+  - (b) **học tiếp**: `learn=True` trong lúc test, như thuật toán gốc. Mỗi cửa sổ test bắt đầu từ một bản sao của actor vừa huấn luyện. Bộ giải mã OPN dùng `np.random.seed(50 000 + seed)` trước mỗi cửa sổ.
+  - K thích nghi chạy ở cả hai nhánh, như pha A.
+- **Heuristic.**
+  - H2 = CD-DPP V = 20.
+  - H3 = CD-DPP với V* chọn trên 2 000 frame đầu của tập huấn luyện, theo đúng quy tắc `job_tune` của pha A. Với IID, tập huấn luyện là 2 000 frame IID (kênh seed 20 000, arrivals seed 10 000).
+- **Chỉ số.** p95 và trễ trung bình theo lô (fluid FIFO như pha A); backlog chuẩn hoá = tổng backlog / (T_test · N), đơn vị Mbit trên WD·frame; công suất trung bình.
+- **Điểm cuối chính.**
+  - Δ_p95 = (DRL − H2)/H2, ghép cặp theo (cửa sổ hoặc trace, seed), trung bình qua trace của trung bình qua seed.
+  - Bốn ô genie: {IID, TRACE-ST} × {đóng băng, học tiếp}.
+  - CI 95 % bằng bootstrap 10 000 lần. TRACE phân tầng môi trường → trace → seed. IID phân tầng cửa sổ → seed, vì IID không có môi trường.
+  - Holm trên 4 ô, p hai phía bootstrap.
+  - Báo thêm Δ_mean, Δ so với H3, và hiệu Δ_TRACE − Δ_IID theo từng nhánh. Hiệu này có CI từ hai bootstrap độc lập.
+- **Ô phụ (mô tả, có CI, không đưa vào Holm):** TRACE-ST causal, TRACE-LEO causal, TRACE-LEO genie, IID causal, mỗi ô cho cả hai nhánh. Kèm bảng theo từng môi trường (câu 12).
+- **Kiểm tái lập.** Nhánh (a) của TRACE-ST causal phải trùng với giá trị DRL của pha A, vì cùng seed và cùng code mặc định. Nếu lệch thì báo.
+- **Điều kiện dừng (từ prompt S1b).**
+  - Nếu ở IID-genie, với **ít nhất một** nhánh DRL, có Δ_p95 ≥ 0,20 và cận dưới CI > 0, thì báo "khoảng cách không đặc thù cho trace thật" và **không chạy S1b-2**.
+  - S1b-3, S1b-4, S1b-5 độc lập với câu hỏi này nên vẫn chạy. Đây là cách tôi hiểu phạm vi của chữ "DỪNG" trong prompt; nếu người dùng muốn dừng hết thì dừng.
+
+### S1b-2 (câu 2): pha A2 dưới LEO và DR (chỉ chạy nếu S1b-1 không kích hoạt điều kiện dừng)
+
+- Actor huấn luyện ở môi trường khác: LEO (4 tập nguồn) và DR (các tập DR của pha A), 10 seed, causal, 10 000 frame, như pha A.
+- Test giống hệt A2:
+  - B ∈ {2, 4, 10, 20}, `fixed_K = B/2`, V = 20;
+  - `np.random.seed(50 000 + seed)` trước mỗi lượt; arrivals 90 000 + seed;
+  - đóng băng.
+- Ghép cặp theo (trace, seed, B) với DRL-trained (ST) và DRL-untrained của A2 (`results/t6/phase_a2/`). Với LEO, lấy trung bình qua các nguồn.
+- **Điểm cuối chính:** G_B = (p95_LEO − p95_ST)/p95_ST ở B = 4 và B = 10. Họ Holm gồm 2 phép.
+- **Thứ cấp:** G_B ở B = 2 và 20; DR ở mọi B; (p95_LEO − p95_untrained)/p95_untrained ở mọi B. Họ Holm riêng cho toàn bộ phần thứ cấp.
+- CI, bootstrap và p như A2.
+- **Diễn giải đăng ký trước:**
+  - G_4 > 0 hoặc G_10 > 0 có ý nghĩa: có gap tổng quát hoá ở vùng mà actor có ích.
+  - Cả hai CI chứa 0: không phát hiện gap, và báo cận trên của CI như mức gap lớn nhất còn tương thích với dữ liệu.
+
+### S1b-3 (câu 6, 7, 8): sửa oracle và làm lại pha D
+
+- **Oracle.** DP chọn cả lượng phục vụ b ∈ {0..min(q, c_u)}. Với mỗi b chỉ cần hành động rẻ nhất (bao dưới g*_t(b)).
+  - Lý do chọn sửa DP thay vì cấm clip ở online: phục vụ một phần là hành động vật lý hợp lệ, như chạy local ở tần số thấp hơn hay phát ngắn hơn. Cấm nó chỉ làm yếu các chính sách online.
+  - Test vét cạn có phục vụ một phần đã qua, gồm phản ví dụ của S2: J* = 3 = J_online. Cận Lagrange cũng đổi sang cho phép phục vụ một phần.
+  - Bản cũ được giữ lại dưới tên `solve_full_service`, chỉ để kiểm hồi quy.
+- **Lưới.**
+  - λ ∈ {0,5; 1,0; 1,5; 3,0} Mbps (arrivals của WD 0 = rng(90 000 + seed).exponential(1)·λ, cùng số ngẫu nhiên cho mọi λ); Δ ∈ {1,0; 0,5; 0,25} Mbit; seed 0–4; τ ≤ 0,1 như v1.1.
+  - **Lưới năng lượng ε = 0,002 J** cho mọi Δ, thay cho 0,04 J của v1.1.
+  - Lý do (tự phát hiện khi chuẩn bị S1b): năng lượng được làm tròn lên mỗi frame, nên phần năng lượng bị "đánh thuế" tối đa là ε/γ ngân sách. Với ε = 0,04 J con số này là 50 % (!); với 0,002 J còn 2,5 %. Đây là một lỗi của pha D v1.1 mà S2 chưa nêu.
+- **Cửa sổ.**
+  - Chia đoạn test của 23 trace thành các cửa sổ 120 frame liên tiếp, không chồng nhau. Phần dư dưới 120 frame bị bỏ, trừ khi cả đoạn ngắn hơn 120 frame, khi đó cả đoạn là một cửa sổ.
+  - Ngân sách E_max tính theo từng cửa sổ. Lý do chia cửa sổ: giới hạn trạng thái DP ở ε mịn hơn.
+- **Chính sách.**
+  - DPP causal và DPP genie, V chọn trên lưới {5, 10, 20, 40, 80} cho từng (λ, Δ). Tiêu chí là tổng J nhỏ nhất trên các cửa sổ 120 frame của nửa đầu cùng trace, arrivals seed 10 000.
+  - All-local, all-offload.
+  - Mọi chính sách chạy trên đúng mô hình rời rạc của oracle.
+- **Ổn định.** Với mỗi cửa sổ, tính năng lực phục vụ hindsight dưới ngân sách: [C_lo, C_hi] = `service_capacity`, có cận đối ngẫu.
+  - "Không ổn định được" khi tổng dữ liệu đến > C_hi: mọi chính sách đều để backlog tăng.
+  - "Ổn định được" khi tổng dữ liệu đến ≤ C_lo. Giữa hai mức là "chưa xác định".
+  - Một λ được gọi là ổn định nếu ≥ 80 % số cửa sổ "ổn định được".
+- **Gap.** Báo **cả hai**: (J − J*)/J* và (J − J*)/J. Lấy trung vị qua trace của trung bình qua (cửa sổ, seed); CI bootstrap phân tầng như pha D. Assert J ≥ J* cho mọi lượt.
+- **Quy tắc đăng ký trước.** Nếu ở mọi λ ổn định, với Δ = 0,25, gap (J − J*)/J* của DPP genie < 5 %, thì nói thẳng và đưa pha D xuống phụ lục.
+- Kết quả pha D v1.1 được giữ nhưng đánh dấu **không hợp lệ** làm "khoảng cách tới tối ưu", vì hai lý do: oracle sai phạm vi (câu 6) và ε quá thô.
+
+### S1b-4 (câu 13, 14, 15): độ nhạy
+
+- **R_REF.** R_REF ∈ {25, 100} và "trung vị môi trường". R_REF của môi trường e là trung vị tốc độ trên **60 % đầu** của mọi trace thuộc e: đây là vùng không phải test, nên không dùng thống kê test.
+  - Chạy ST causal, DRL đóng băng, H2, H3 (V* chọn lại trên 2 000 frame đầu của nửa huấn luyện với cùng ánh xạ), 10 seed, 23 trace.
+  - Báo Δ_p95 (DRL − H2)/H2 và (DRL − H3)/H3 theo từng giá trị và từng môi trường.
+  - Báo % frame có SNR > 1e6 theo môi trường cho mỗi ánh xạ. Đây là thống kê mô tả trên đoạn test, không dùng để chọn gì. Hiện ở R_REF = 50 con số là 0,4 % (E1), 0,2 % (E3), 0 % (E4).
+  - **Chặn tràn số** (phát hiện khi chạy thử khô trên vùng huấn luyện): ở R_REF = 25, SNR lên tới khoảng 1e44, vượt float32 ở đầu vào actor, nên actor ra NaN. Mọi nhánh S1b-4 vì vậy chặn SNR ở S_CAP = 1e30. Ngưỡng này không có tác dụng ở R_REF = 50, vì SNR lớn nhất ở đó khoảng 1e22, nên nhánh 50 lấy thẳng từ S1b-1. Báo % frame test bị chặn.
+- **Trạng thái đầu.** Chạy trong các job TRACE-ST causal của S1b-1.
+  - "Kế thừa" nghĩa là chạy cùng chính sách (DRL đóng băng, H2, H3) qua đoạn đệm [0,5T; 0,6T) của chính trace, với arrivals seed 95 000 + seed. Đoạn này không dùng để huấn luyện hay tinh chỉnh ở ST.
+  - Q và Y cuối đoạn đệm được mang sang làm trạng thái đầu cửa sổ test; arrivals test giữ nguyên. Chỉ số chỉ tính trên frame test.
+  - Báo Δ_p95 kế thừa so với rỗng.
+- **Giờ test** của tập chính: 1,728 h (E1 0,806 h; E3 0,592 h; E4 0,331 h). Cột này xuất hiện trong mọi bảng S1b.
+
+### S1b-5 (câu 5): T7 đo thiết bị (chỉ chuẩn bị script)
+
+- `06_device/bench.py` đo thời gian của một lần gọi `Algo1_NUM`, một lượt actor forward, và OPN decode (K ∈ {1, 2, 5, 10}). Đầu vào lấy từ trạng thái thật của một lượt huấn luyện, không phải đoạn test.
+  - n ≥ 10 lần chạy × ≥ 1 000 lần gọi; báo p50, p99, trung bình; độ bất định mở rộng U = 2·s/√n (k = 2).
+  - Ghi nvpmodel, xung nhịp, JetPack và phiên bản thư viện.
+- `06_device/power_jetson.sh` lấy mẫu tegrastats (công suất VDD_IN) song song với `bench.py`, rồi trừ công suất nền đo khi máy rảnh.
+- Đầu ra: với T_f ∈ {10 ms, 100 ms, 1 s}, B_max = ⌊(T_f − t_actor − t_decode)/t_call⌋, đặt cạnh đường cong A2.
+- **Chỉ chạy trên Orin Nano khi người dùng báo thiết bị sẵn sàng.** Trên laptop được chạy thử để kiểm script; con số laptop được báo riêng.
+
+### S1b-M (câu 10, 11): MRLCO trên trace, **chỉ thiết kế, chưa được phép chạy**
+
+- **Mô hình gốc.** `bandwidth_up/dl` là hằng số của `ResourceCluster`, dùng cho mọi task của mọi DAG trong một môi trường. Quan sát của policy (chi phí truyền đã chuẩn hoá) cũng được tính từ hằng số này.
+  - Fig. 8 của bài MRLCO coi mỗi tốc độ hằng (4–22 Mbps, test 5,5/8,5/11,5) là một "learning task".
+  - Cho tốc độ đổi giữa các task **trong một DAG** là **sửa mô hình hệ thống** (luật 4), nên không phải phương án chính.
+- **Phương án chính (giữ mô hình).** Mỗi DAG nhận một tốc độ hằng, lấy từ trace UL theo thời gian: DAG thứ j dùng tốc độ trung bình của trace trên khoảng thời gian dự kiến của nó. Đây vẫn là mô hình gốc. Khác Fig. 8 ở ba điểm:
+  - (i) tốc độ lấy từ phân phối đo, không phải lưới 3 Mbps;
+  - (ii) thứ tự thời gian và tương quan giữa các DAG liên tiếp được giữ;
+  - (iii) có leave-environment-out theo môi trường đo.
+- **Phương án phụ (sửa mô hình, ghi rõ là sửa).** Tốc độ đổi theo thời điểm bắt đầu upload của từng task.
+- **Chi phí.** Khoảng 16,5 h CPU Kaggle mỗi seed theo setting gốc. Số seed và lịch chạy chờ người dùng quyết.
+- Sẽ được khoá thành một prereg riêng **sau khi** người dùng xác nhận.

@@ -753,3 +753,112 @@ Lý do (S2g §2): đổi cấu hình huấn luyện làm K1 dịch 12 điểm % 
   - Từ 4 trace, ước lượng điểm dương: câu B3 là `On the $n$ pairs in which all four runs have fewer than 5\,\% censored data ($m$ traces), $d = \ldots$\,pp [\ldots]; this subset is selected on an outcome and is descriptive.` Thêm một hàng vào Bảng E.9. Không sửa gì khác.
   - Từ 4 trace, ước lượng điểm ≤ 0: **DỪNG**. Không sửa abstract hay kết luận; báo Cowork kèm số theo từng trace.
 - *Làm rõ:* B3 dùng cấu hình released, CSI trễ (ô của C2); paper-stated báo trong handoff.
+
+## Sửa đổi v1.14 (2026-12-03) — S4c: phân tích hậu nghiệm trên kết quả đã lưu (A5, A7, A8, A10) và hai thí nghiệm mới (B4, B3) (viết TRƯỚC mọi phép tính của các mục này)
+
+**Khai trung thực:** bản này được viết **sau khi đã biết mọi kết quả của bài**, sau một phản biện trước khi nộp (R3, 27-11-2026; `07_paper/PROMPT_S4a_ClaudeCode.md`) và sau khi JNCA từ chối bài ở bước sàng lọc (03-12-2026). Mọi mục dưới đây vì vậy là hậu nghiệm theo nghĩa thời điểm, dù thiết kế và luật đọc được ghi ở đây trước khi tính. Người dùng cho chạy B3 và B4 (03-12-2026, 22:00; `07_paper/PATCH_S4c.md` mục E). B1, B2, B5, B6 **không** chạy.
+
+**Đã thấy trước bản này:** mọi số đã in trong bài và các handoff tới S4b. Một job kiểm tra (`results/s4c/smoke/`, trace `S21MN_UL_ELDERBERRY_374_r15656`, seed 0, nhánh T, ánh xạ trung vị, λ = 3) đã chạy bằng code mới để xác nhận code tái lập đúng S1b-6 (p95 103/83 s, `frac_unserved` 0,1416/0,1035, trùng JSON S1b-6). Job này dùng ánh xạ và tải cũ, không cho thông tin về B3 hay B4.
+
+### Phân tích trên kết quả đã lưu (không chạy mô phỏng)
+
+- **A5. Số theo trace.** Từ JSON S1b-6 (released, causal, ánh xạ trung vị): với mỗi trace trong 13 trace đi bộ, p95 trung bình theo 10 seed của LyDROO (đóng băng) và H2 ở T và S, và d của trace (trung bình theo seed của Δ_T − Δ_S). Mô tả; không kiểm định.
+- **A7. Đặc trưng trace**, theo môi trường E1–E4:
+  - số trace;
+  - trung vị và IQR thông lượng trên mọi frame của các trace;
+  - tự tương quan bậc 1 và bậc 20 của từng trace (cả trace), lấy trung vị theo trace;
+  - tự tương quan ở độ trễ ⌊T_test/N⌋ với N = 10 (khoảng dịch giữa hai thiết bị kề nhau trên đoạn test), tính trên đoạn test của từng trace, lấy trung vị theo trace.
+
+  Chuỗi ví dụ chỉ vẽ từ TARGET-X (E4). Mô tả.
+- **A8. DROO và MRLCO.** Một bảng theo môi trường và chế độ huấn luyện, ước lượng và CI 95 %.
+  - Chỉ số: DROO dùng dQ = Q̂_DROO − Q̂_CD; MRLCO dùng các chỉ số của `MRLCO_V16_REPORT.md`.
+  - Số gộp lấy từ CSV đã lưu.
+  - Số theo môi trường tính từ file theo job đã lưu, cùng bootstrap (trace → seed trong môi trường), seed bootstrap từ 900. Nếu file theo job không có đủ trường thì ghi "not stored".
+  - Mô tả; không thêm kiểm định Holm.
+- **A10. Seed bootstrap của Bảng E.9.**
+  - Tính lại cột p95 của các hàng d bằng đúng code và seed của S1b-6 (`s1b.analyze6`, seed = 100·k + 10·j + chỉ số cột) và S1h (`s1h.py`, seed = 10 + i). Các metric phụ dùng cùng seed của hàng tương ứng.
+  - Luật: nếu cột p95 tái lập đúng tới một chữ số thập phân thì bỏ câu "intervals can differ by 0.1" và cập nhật số metric phụ nếu lệch. Nếu không tái lập được thì giữ bảng cũ và báo lý do.
+
+### B4. Twin dưới ánh xạ bảo toàn tốc độ tuyến tính (thí nghiệm mới)
+
+- Thiết kế: giống S1b-6 (`s1b.job_s6`), chỉ đổi ánh xạ.
+  - 13 trace đi bộ (E1, E3), 10 seed, nhánh T và S, cấu hình released, CSI trễ một frame.
+  - LyDROO đóng băng khi test; H2 với V = 20.
+- Ánh xạ: h_i(t) = h̄_i · r(t + o_i)/R_ref, với cùng độ dịch vòng như Eq. (10). R_ref là trung vị môi trường như ánh xạ trung vị (`s1b.rref_value`, 60 % đầu mỗi trace). Sàn SNR S_MIN = 10⁻³, tức h ≥ S_MIN·N₀/P_max. Script: `05_experiments/s4c.py` (`trace_to_h_linear`, `job_twin`).
+- Lưu: JSON metric theo job; delay theo lô và hàng đợi theo frame của cả hai chính sách (`.npz`); trọng số actor (`.pt`); `frac_unserved`.
+- Đại lượng: d theo p95 (chính), theo mean backlog và theo mean delay; tỉ lệ bị chặn theo môi trường × nhánh × chính sách. Bootstrap môi trường → trace → seed, 10 000 lần, seed từ 700.
+- **Luật đọc** (nguyên văn S4a):
+  - **R1:** d (p95) dương, CI không chứa 0: thêm câu vào §7.3 và mục Threats "Censored delays"; abstract không đổi.
+  - **R2:** CI chứa 0 hoặc d ≤ 0: **DỪNG**, báo Cowork kèm số theo trace. Khi đó ý (ii) của abstract phải ghi "under the rate-preserving mapping".
+  - **R3:** nếu p95 của H2 (nhánh T, trung bình theo seed) dưới 4 frame ở hơn nửa số trace: báo, và dùng mean backlog làm số chính của phép kiểm này.
+
+### B3. Twin ở tải thấp hơn (thí nghiệm mới)
+
+- Thiết kế như B4 nhưng giữ ánh xạ trung vị (Eq. (10)), chỉ đổi tải đến λ′ (Mbit mỗi frame mỗi thiết bị), dùng cho cả huấn luyện và test.
+- **Chọn λ′ chỉ trên nửa huấn luyện** (`s4c.py select3`):
+  - Với mỗi trace đi bộ và mỗi seed, chạy H2 (ánh xạ trung vị, CSI trễ) trên cửa sổ gồm T_test frame đầu của nửa huấn luyện. T_test là độ dài đoạn test; chỉ dùng độ dài, không đọc giá trị của đoạn test.
+  - Dữ liệu đến lấy từ `default_rng(90000 + seed)`.
+  - λ′ là giá trị lớn nhất trong {2,5; 2,0; 1,5} mà tỉ lệ lô bị chặn trung bình (theo trace × seed) dưới 1 %.
+  - Không giá trị nào đạt thì **DỪNG**, báo Cowork, không chạy B3.
+  - λ′ được ghi vào file này (bản v1.14a) và commit **trước** khi chạy đoạn test.
+- Đại lượng, bootstrap (seed từ 800) và luật R1–R3: như B4. Với B3, R2 có nghĩa là ý (ii) của abstract phải thêm điều kiện về tải.
+
+### Không chạy
+
+B1, B2, B5 và B6 (twin cho DROO) chỉ chạy khi người dùng nói rõ.
+
+## Sửa đổi v1.15 (2026-12-04) — S4d: đổi tên hai ánh xạ; mô tả độ dao động của tốc độ dưới hai ánh xạ (F2) (viết TRƯỚC phép tính F2)
+
+**Khai trung thực:** bản này được viết **sau khi đã biết kết quả B4** (d theo p95 = −1,5 pp [−3,4; 0,6]; `results/s4c/B4_REPORT.md`, commit `9e62957`) và mọi kết quả khác của bài. F2 là mô tả hậu nghiệm, không có kiểm định. Nguồn: `07_paper/PATCH_S4d.md`.
+
+**Đổi tên (không sửa v1.14).**
+- v1.14 gọi ánh xạ của B4 là "rate-preserving linear mapping", và luật R2 của B4 trích câu "under the rate-preserving mapping". Tên này sai.
+- Theo kiểm tra bằng code (S4c, A4), ánh xạ **bảo toàn tốc độ là Eq. (10)**: ở công suất và thời gian tối đa, tốc độ offload bằng R̄_i·r(t + o_i)/R_ref.
+- Từ bản này dùng:
+  - `rate mapping` cho Eq. (10) (`lyenv.trace_to_h`; trước đây gọi là "median mapping" khi R_ref là trung vị môi trường);
+  - `gain-proportional mapping` cho B4 (`s4c.trace_to_h_linear`; h_i(t) = h̄_i·r(t + o_i)/R_ref, tốc độ ở công suất tối đa là (W/ν)·log₂(1 + h_i P_max/N₀), tức hàm logarit của thông lượng đo);
+  - `normalisation constant` cho lựa chọn R_ref (50 Mbit/s hay trung vị môi trường).
+- Thiết kế, số và luật của v1.14 không đổi.
+
+**F2. Độ dao động của tốc độ offload ở công suất và thời gian tối đa** (`05_experiments/s4d.py f2`).
+- Tập: 13 trace đi bộ (E1, E3) của B4. Đoạn test của trace thật (nhánh T, không hoán vị), R_ref trung vị môi trường (`s1b.rref_value("median", env)`).
+- Với mỗi trace và mỗi ánh xạ, dựng H (T_test × N) đúng như khi test:
+  - rate mapping: `L.trace_to_h(seg, r_ref, s_max=S_CAP)`;
+  - gain-proportional: `s4c.trace_to_h_linear(seg, r_ref)`.
+- Tốc độ của thiết bị i: R_i(t) = (W/ν)·log₂(1 + H[t, i]·P_max/N₀).
+- Đại lượng, cho từng thiết bị i (N = 10):
+  - CV = độ lệch chuẩn / trung bình;
+  - tỉ số phân vị 90/10;
+  - tự tương quan bậc 1.
+- Gộp:
+  1. trung bình theo 10 thiết bị trong một trace;
+  2. trung vị theo trace trong mỗi môi trường.
+- Cũng in khoảng (min–max) theo trace của CV.
+- **Luật đọc:**
+  - in số dù thế nào; đây là mô tả, post hoc, viết sau khi biết B4; không kiểm định.
+  - Nếu CV dưới gain-proportional nhỏ hơn rõ rệt (trung vị theo môi trường nhỏ hơn ở cả E1 và E3 và nhỏ hơn ít nhất một nửa), bài được viết một câu "consistent with", không viết "because".
+  - Nếu không thì bài chỉ in số, không nêu cơ chế.
+- Số theo trace (thống kê chuỗi) không đưa vào repo phát hành; chỉ đưa trung vị theo môi trường.
+
+**G2 (đối chiếu số giờ, không phải phân tích kết quả).** Đếm lại số frame theo môi trường từ dữ liệu cho hai định nghĩa: tập chính `s1b.units_main()` và mọi trace của `t6.units()` (gồm trace pilot nếu có), để làm khớp §5 và Bảng 2. Không ảnh hưởng tới số nào của chính sách.
+
+### v1.15a (2026-12-04) — bảng hai ánh xạ (viết TRƯỚC phép tính)
+
+- Bảng mới của §8.3 (PATCH_S4d F3) cần Δ_T và Δ_S theo mean delay và mean backlog dưới rate mapping. Bài hiện chỉ in d cho hai metric này.
+- Tính từ JSON đã lưu của S1b-6 (released, causal, 13 trace đi bộ, 10 seed), cùng code `s3f_posthoc.delta_by_metric` và `s1b.boot_cell` (môi trường → trace → seed, 10 000 lần). Seed bootstrap 12, là seed của hàng d tương ứng (A10).
+- Hàng p95 và các giá trị d lấy nguyên từ bài (Bảng `tab:k2`, E.9), không tính lại.
+- Mô tả; không kiểm định; không có luật đọc nào ngoài việc in số.
+
+### v1.14a (2026-12-04) — λ′ của B3 (ghi TRƯỚC khi chạy đoạn test)
+
+- `s4c.py select3` (H2, rate mapping với R_ref trung vị, CSI trễ; cửa sổ T_test frame đầu của nửa huấn luyện; 13 trace × 10 seed; arrivals `default_rng(90000 + seed)`):
+
+  | λ | tỉ lệ bị chặn trung bình (%) | tối đa (%) | trung vị p95 (frame) |
+  |---|---|---|---|
+  | 2,5 | 1,618 | 5,174 | 10 |
+  | 2,0 | 0,700 | 1,905 | 4 |
+  | 1,5 | 0,554 | 1,619 | 2 |
+
+- **λ′ = 2,0 Mbit mỗi frame mỗi thiết bị** (giá trị lớn nhất có tỉ lệ trung bình < 1 %). Nguồn: `results/s4c/B3_SELECT_REPORT.md`.
+- Chưa đọc giá trị nào của đoạn test ở λ′. Trung vị p95 của H2 trên cửa sổ huấn luyện là 4 frame, sát ngưỡng của R3. R3 được áp đúng như v1.14, trên nhánh T của đoạn test.
+- Commit này đứng sau v1.15 và v1.15a theo thời gian. Hai bản đó không liên quan tới B3.
