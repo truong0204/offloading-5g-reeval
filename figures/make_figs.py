@@ -67,7 +67,8 @@ def f1():
 def f5():
     """A5 (S4c, prereg v1.14): per walking trace, p95 (mean over 10 seeds) of LyDROO and H2 on intact (T) and shuffled (S)
     arms, and the trace's d; released settings, one-frame-old channel state. results/s4c/a5_per_trace.csv.
-    S4d: right panel adds the trace's d under the gain-proportional mapping (B4, results/s4c/b4_per_trace.csv)."""
+    S4d: right panel adds the trace's d under the gain-proportional mapping (B4, results/s4c/b4_per_trace.csv).
+    S4e: and under the rate mapping at the lower load (B3, results/s4c/b3_per_trace.csv)."""
     d = pd.read_csv(RES / "s4c" / "a5_per_trace.csv").sort_values(["env", "test"]).reset_index(drop=True)
     def short(e, t):
         parts = t.split("_")
@@ -87,15 +88,18 @@ def f5():
     a.set_yticks(y, lab, fontsize=7.5)
     g = pd.read_csv(RES / "s4c" / "b4_per_trace.csv")[["env", "test", "d"]].rename(columns={"d": "d_gain"})
     d = d.merge(g, on=["env", "test"], how="left")       # S4d: B4 per-trace d (gain-proportional mapping)
-    b.scatter(d.d_pp, y + 0.12, color=INK, marker="o", s=22, zorder=3, label="$d$, rate mapping")
-    b.scatter(d.d_gain, y - 0.12, facecolors="white", edgecolors=INK, marker="D", s=20, linewidths=1.2, zorder=3,
-              label="$d$, gain-proportional")
+    l3 = pd.read_csv(RES / "s4c" / "b3_per_trace.csv")[["env", "test", "d"]].rename(columns={"d": "d_load"})
+    d = d.merge(l3, on=["env", "test"], how="left")      # S4e: B3 per-trace d (rate mapping, lower load)
+    b.scatter(d.d_pp, y + 0.2, color=INK, marker="o", s=22, zorder=3, label="$d$, rate mapping, original load")
+    b.scatter(d.d_gain, y, facecolors="white", edgecolors=INK, marker="D", s=20, linewidths=1.2, zorder=3,
+              label="$d$, gain-proportional, original load")
+    b.scatter(d.d_load, y - 0.2, color=MUTED, marker="^", s=24, zorder=3, label="$d$, rate mapping, lower load")
     b.axvline(0, color=MUTED, linewidth=0.8)
     b.set_xlabel("$d$ (pp)")
     h, l = a.get_legend_handles_labels()
     h2, l2 = b.get_legend_handles_labels()
-    fig.legend(h + h2, l + l2, loc="lower center", ncol=3, fontsize=7.5)
-    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.legend(h + h2, l + l2, loc="lower center", ncol=3, fontsize=7)
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
     fig.savefig(OUT / "f5_pertrace.pdf")
     fig.savefig(OUT / "f5_pertrace.png", dpi=200)
     plt.close(fig)
