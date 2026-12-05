@@ -1,6 +1,6 @@
 # Protocol versions
 
-Each file is `05_experiments/prereg.md` exactly as it stood at the commit that introduced the version, in the authors' private development repository (history available to editors and reviewers on request). Each version was committed before the runs or computations it governs. Times are commit times (UTC+7). Versions v1.12, v1.13, v1.15 and v1.15a analyse results that had already been computed; v1.14 and later were written after all earlier results were known (see the honesty statement at the top of each section). The text is in Vietnamese, as written.
+Each file is `05_experiments/prereg.md` exactly as it stood at the commit that introduced the version, in the authors' private development repository (history available to editors and reviewers on request). Each version was committed before the runs or computations it governs. Times are commit times (UTC+7). Versions v1.12, v1.13, v1.15 and v1.15a analyse results that had already been computed; v1.14 and later were written after all earlier results were known (see the honesty statement at the top of each section), and v1.16 adds two descriptive table cells. The text is in Vietnamese, as written.
 
 | Version | File | Commit | Commit time |
 |---|---|---|---|
@@ -24,5 +24,6 @@ Each file is `05_experiments/prereg.md` exactly as it stood at the commit that i
 | v1.15 | `prereg_v1.15.md` | `8afbf75` | 2026-12-04 04:38 |
 | v1.15a | `prereg_v1.15a.md` | `b6dd671` | 2026-12-04 04:40 |
 | v1.14a | `prereg_v1.14a.md` | `67837ca` | 2026-12-04 04:43 |
+| v1.16 | `prereg_v1.16.md` | `847a875` | 2026-12-05 11:42 |
 
 Order notes: v1.2a was committed after v1.3, and v1.14a after v1.15 and v1.15a, although numbered before them. The current document, with all versions as consecutive sections, is `../prereg.md`.

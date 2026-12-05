@@ -85,7 +85,7 @@ uv run python figures/make_figs.py                    # -> figures/f1_rref.pdf .
 | Bootstrap seeds of Table E.13 | `05_experiments/s4c_posthoc.py a10` (v1.14) | `results/s4c/a10_e9.csv` |
 | Table E.14 (censored delay samples), §3.3, threat "Censored delays" | `05_experiments/s3k_censored.py` (post hoc, amendment v1.13; needs the per-job JSON of S1b-1 IID, S1g K1, S1b-4, S1b-6, S1h and L3) | `results/s3k/S3K_REPORT.md`, `b1_censored_share.csv`, `b2_dc.csv`, `b3_bounded_counts.csv`, `b3_bounded_per_trace.csv` |
 | Equations (1), (5), (8) of Section 3 | `checks/check_model_eqs.py` (random states only; checks the queue update, the per-frame objective and the FIFO delay against the code) | – |
-| Table 9 (budgets), §8.4 tests, Figure 5 | `t_a2`; `f3` | `results/s1b/s1b2_means.csv`, `s1b2_tests.csv`, `results/s1d/l1_means.csv`, `l1_tests.csv`, `results/t6/phase_a2_means.csv`, `phase_a2_tests.csv` |
+| Table 9 (budgets), §8.4 tests, Figure 5 | `t_a2`; `f3` | `results/s1b/s1b2_means.csv`, `s1b2_tests.csv`, `results/s1d/l1_means.csv`, `l1_tests.csv`; CD-budget at B = 2, 4 under median normalisation (v1.16): `05_experiments/s4i.py`, `results/s1d/L1_V116_REPORT.md`, `l1_v116_means.csv`, `l1_v116_per_trace.csv`, `L1_V116_CHECK.txt`; `results/t6/phase_a2_means.csv`, `phase_a2_tests.csv` |
 | §8.5 DROO | – | `results/t6/PHASE_B_REPORT.md`, `phase_b_*.csv` |
 | §8.6 MRLCO | – | `results/mrlco/v16/MRLCO_V16_REPORT.md`, `tests.csv`, `rows.csv` |
 | Table 10 (DROO and MRLCO by environment) | `05_experiments/s4c_posthoc.py a8` (post hoc, v1.14) | `results/s4c/a8_droo_mrlco.csv` |
@@ -125,6 +125,7 @@ Every runner is resumable (finished jobs are skipped). The trace experiments nee
 | Shuffled twins under the gain-proportional mapping (v1.14) | `uv run python 05_experiments/s4c.py run4 --jobs 9`, then `uv run --with tabulate python 05_experiments/s4c.py analyze4` | about 1.5 h (260 jobs) |
 | Shuffled twins at a lower load (v1.14, v1.14a) | `uv run python 05_experiments/s4c.py select3`, then `run3 --lam 2.0 --jobs 9`, then `analyze3` | 10 min, then 1.5 to 3 h (260 jobs) |
 | Rate variability, hours, rate-mapping secondary metrics (v1.15, v1.15a; no new runs) | `uv run --with tabulate python 05_experiments/s4d.py {f2,g2,f3tab}` | seconds |
+| CD-budget at B = 2, 4, median normalisation (v1.16) | `uv run python 05_experiments/s4i.py check --jobs 9`, then `run --jobs 9`, then `uv run --with tabulate python 05_experiments/s4i.py analyze` | about 3 min, then 1 min |
 | MRLCO (v1.2, v1.6) | `bash 04_code/third_party/fetch_mrlco.sh`; Kaggle pipeline in `04_code/repro/mrlco/`; analysis `05_experiments/mrlco_v16_analyze.py` | about 1 day of Kaggle CPU |
 | Laptop timing | `uv run python 06_device/bench.py --out 06_device/results/<host>.json` | minutes |
 

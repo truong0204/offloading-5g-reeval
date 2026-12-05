@@ -862,3 +862,16 @@ B1, B2, B5 và B6 (twin cho DROO) chỉ chạy khi người dùng nói rõ.
 - **λ′ = 2,0 Mbit mỗi frame mỗi thiết bị** (giá trị lớn nhất có tỉ lệ trung bình < 1 %). Nguồn: `results/s4c/B3_SELECT_REPORT.md`.
 - Chưa đọc giá trị nào của đoạn test ở λ′. Trung vị p95 của H2 trên cửa sổ huấn luyện là 4 frame, sát ngưỡng của R3. R3 được áp đúng như v1.14, trên nhánh T của đoạn test.
 - Commit này đứng sau v1.15 và v1.15a theo thời gian. Hai bản đó không liên quan tới B3.
+
+## Sửa đổi v1.16 (2026-12-05) — S4i: CD-budget ở B = 2, 4 dưới median normalisation (HẬU NGHIỆM, mô tả; viết TRƯỚC mọi lượt chạy)
+
+**Khai trung thực:** bản này được viết **sau khi đã biết mọi kết quả của bài**, sau khi JNCA từ chối bài ở bước sàng lọc (03-12), và theo một nhận xét bên ngoài về Hình `fig:budget` (panel trái thiếu CD-budget ở B = 2, 4). Hai ô này **nằm ngoài phạm vi đã ghi trước**: v1.7 chạy lại mốc median cho S1b-2 với chỉ hai chính sách DRL (`s1b.job_a2st_med`), còn L1 của v1.8 có CD-budget ở B ∈ {N, 2N}, tức B = 10, 20 khi N = 10. Không có lý do kỹ thuật cho việc thiếu hai ô (`00_plan/HANDOFF_S4h_to_Cowork.md` §0.1). Người dùng chọn phương án lấp hai ô (PATCH_S4i phần A, 05-12).
+
+**Đã thấy trước bản này:** mọi số đã in trong bài, gồm cả ô CD-budget B = 10, 20 của L1 (54.0 và 27.4 s), DRL-trained, LEO và untrained ở B = 2, 4 (55.2/47.3, 60.3/49.7, 77.4/72.3 s) và CD-budget ở B = 2, 4 dưới R_ref = 50 (pha A2). Chưa chạy CD-budget ở B = 2, 4 dưới median normalisation lần nào.
+
+- **Thiết kế:** CD-budget(B), B ∈ {2, 4}; median normalisation (`s1b.med_units`, `trace_to_h(·, s_max = S_CAP)`); N = 10 (`set_N(10)`, λ_i = 3); ST; CSI trễ một frame (causal); released settings. Đúng 23 trace tập chính (`s1b.units_main`), seed 0–9, đoạn test `t6.test_segment` và lời gọi của L1: `L.run("cd_budget", H, default_rng(90 000 + seed), budget = B, K_init = N)` như `s1d.job_l1`.
+- **Đường CD-only:** không huấn luyện actor. CD-budget tất định và không dùng RNG toàn cục, nên kết quả không phụ thuộc vào các lượt DRL đứng trước nó trong job L1.
+- **Kiểm tái lập (trước khi chạy B = 2, 4):** chạy cùng đường ở B = 10 và 20 và so với từng giá trị (trace, seed) của `results/s1d/l1/N10__*.json`. Phải khớp chính xác (chỉ sai khác làm tròn số thực, |Δp95| ≤ 1e-9 s). Không khớp thì DỪNG, báo độ lệch lớn nhất, không chạy B = 2, 4 và không chuyển sang job L1 đầy đủ.
+- **Lưu:** `results/s1d/l1_v116/N10__<trace>__<seed>.json` (cùng định dạng hàng của L1, thêm `frac_unserved`); `results/s1d/l1_v116_means.csv`, `L1_V116_REPORT.md`. JSON theo job không commit, như JSON của L1.
+- **Mục đích:** mô tả, để hoàn chỉnh `tab:a2` và Hình `fig:budget`. **Không có kiểm định mới**; số "about 36 primary tests" ở §7 giữ nguyên.
+- **Luật đọc:** in kết quả dù thế nào; chỉ báo trung bình p95 như các ô khác của bảng (kèm giá trị theo trace trong handoff). Nếu trung bình p95 của CD-budget thấp hơn của DRL-trained (ST) ở B = 2 hoặc B = 4, tức mâu thuẫn rõ với câu thứ ba của mục budget: DỪNG, báo Cowork kèm số theo trace, không tự viết lại câu đó.

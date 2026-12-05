@@ -1,0 +1,1 @@
+Reproduction (prereg v1.16): 460 CD-budget rows (B = 10, 20) vs L1, stored rows 460, max |diff| = 0 -> MATCH

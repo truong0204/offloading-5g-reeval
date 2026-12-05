@@ -127,13 +127,14 @@ def f3():
     l1 = l1[l1.N == 10].set_index("key").p95
     a2 = pd.read_csv(RES / "t6" / "phase_a2_means.csv").set_index("policy")
     B = [2, 4, 10, 20]
-    fig, axes = plt.subplots(1, 2, figsize=(6.8, 2.9), sharey=False)
+    v116 = pd.read_csv(RES / "s1d" / "l1_v116_means.csv").set_index("budget").p95   # S4i: CD-budget B = 2, 4 (prereg v1.16)
+    fig, axes = plt.subplots(1, 2, figsize=(6.8, 2.9), sharey=True)   # S4i: panel spans 65.5 and 77.9 s (16 % apart) -> shared axis
     for ax, mp, title in ((axes[0], "med", "median normalisation"), (axes[1], "r50", r"$R_{\mathrm{ref}} = 50$ Mbit/s")):
         leo = m[(m.protocol == "LEO") & (m["map"] == mp)].set_index("budget").loc[B]
         st, un = leo["DRL-trained"], leo["DRL-untrained"]
         if mp == "med":
-            cdB = [10, 20]
-            cd = [l1[f"CD-budget_B{b}"] for b in cdB]
+            cdB = B
+            cd = [v116[2], v116[4]] + [l1[f"CD-budget_B{b}"] for b in (10, 20)]
             h2 = l1["H2"]
         else:
             cdB = B
