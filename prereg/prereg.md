@@ -875,3 +875,74 @@ B1, B2, B5 và B6 (twin cho DROO) chỉ chạy khi người dùng nói rõ.
 - **Lưu:** `results/s1d/l1_v116/N10__<trace>__<seed>.json` (cùng định dạng hàng của L1, thêm `frac_unserved`); `results/s1d/l1_v116_means.csv`, `L1_V116_REPORT.md`. JSON theo job không commit, như JSON của L1.
 - **Mục đích:** mô tả, để hoàn chỉnh `tab:a2` và Hình `fig:budget`. **Không có kiểm định mới**; số "about 36 primary tests" ở §7 giữ nguyên.
 - **Luật đọc:** in kết quả dù thế nào; chỉ báo trung bình p95 như các ô khác của bảng (kèm giá trị theo trace trong handoff). Nếu trung bình p95 của CD-budget thấp hơn của DRL-trained (ST) ở B = 2 hoặc B = 4, tức mâu thuẫn rõ với câu thứ ba của mục budget: DỪNG, báo Cowork kèm số theo trace, không tự viết lại câu đó.
+
+## Sửa đổi v1.17 (2026-12-07) — S5a: joint twin J (B7) và twin cho DROO (B6) (viết TRƯỚC mọi phép tính và lượt chạy của hai mục này)
+
+**Khai trung thực:** bản này được viết **sau khi đã biết mọi kết quả của bài** (gồm cả ba điều kiện của `tab:conditions` và v1.16), sau khi JNCA từ chối bài ở bước sàng lọc (03-12), và theo một nhận xét trước khi nộp (vòng R4; `07_paper/PROMPT_S5a_ClaudeCode.md`). File đánh giá `00_plan/REVIEW_R4_assessment.md` mà prompt nhắc tới **không có** trong repo lúc viết bản này. Người dùng cho chạy cả B7 (ba điều kiện) và B6 (07-12, trong phiên). Chưa chạy hay tính gì của J hoặc của twin DROO.
+
+### Cách dựng T và S hiện tại (đọc từ code, `lyenv.trace_to_h:74–90`, `s1b.shuffle_perms:734–738`, `s1b.job_s6:750–771`, `s4c.job_twin`)
+
+Với một phần (nửa huấn luyện x độ dài n, hoặc đoạn test có độ dài n), N = 10, o_i = i·⌊n/N⌋, g là ánh xạ (rate hoặc gain-proportional), π là hoán vị của phần đó (`shuffle_perms(trace, seed)`):
+- **T:** thiết bị i ở frame t nhận g(x((t + o_i) mod n)).
+- **S:** g(x(π((t + o_i) mod n))): xáo chuỗi gốc **trước**, rồi dịch vòng. Khớp với giả định của prompt.
+- **Huấn luyện:** chuỗi được lặp thành s(t) = x(t mod n), t = 0…10 000 (`t6.stream`, độ dài L = 10 001), rồi dịch vòng trên L với o_i = 1000·i: T nhận g(s((t + 1000i) mod L)), S làm vậy với x∘π.
+
+### B7. Nhánh joint twin J
+
+- **Định nghĩa:** dùng **đúng π của nhánh S** (cùng trace, seed, phần). J giữ nguyên mỗi hàng N thiết bị của ma trận T, chỉ xáo thứ tự các hàng.
+  - Test: H_J = H_T[π], tức thiết bị i ở frame t nhận g(x((π(t) + o_i) mod n)).
+  - Huấn luyện: lấy n hàng đầu của ma trận huấn luyện của T (mỗi vị trí gốc k = 0…n−1 đúng một lần, thiết bị i nhận g(s((k + 1000i) mod L))), xáo hàng theo π, rồi lặp lại có chu kỳ n tới 10 001 hàng.
+  - Ma trận huấn luyện của T cũng có chu kỳ n, trừ các hàng chạm điểm quấn ở L. J dùng một chu kỳ, nên multiset theo thiết bị của J khớp với một chu kỳ của T. Số hàng của T bị điểm quấn làm lệch được báo.
+- **Ba kiểm trước khi chạy chính sách** (mọi trace × seed; báo trung vị theo môi trường, không lưu số theo trace vào repo):
+  1. multiset theo thiết bị của J bằng của T: đoạn test so với toàn bộ T, huấn luyện so với một chu kỳ;
+  2. tương quan tức thời giữa hai thiết bị kề nhau (i, i+1) trên J bằng trên T (sai khác do làm tròn), và trên S gần 0;
+  3. tự tương quan độ trễ 1 của từng thiết bị trên J gần 0, như S.
+  Kiểm nào hỏng thì DỪNG, không chạy chính sách.
+- **Kiểm đường code:** script mới chạy lại nhánh T cho một (trace, seed) ở mỗi điều kiện, phải trùng JSON đã lưu (S1b-6, `s4c/b4`, `s4c/b3`).
+- **Thiết kế:** như các nhánh T và S đã có: 13 trace đi bộ × 10 seed; released settings; CSI trễ một frame; median normalisation; LyDROO huấn luyện lại trên J (`s1b.train_actor`) và đóng băng ở test; H2 (V = 20) trên J; arrivals `default_rng(90 000 + seed)` và `np.random.seed(50 000 + seed)` như T, S.
+  - Ba điều kiện: (a) rate mapping, tải 3 (gốc); (b) gain-proportional, tải 3; (c) rate mapping, tải 2,0.
+  - T và S lấy từ kết quả đã lưu: (a) S1b-6 causal released; (b) `s4c/b4`; (c) `s4c/b3`. Chạy (a) trước.
+- **Điểm cuối:** Δ_J = (p95_LyDROO − p95_H2)/p95_H2 trên J, như Δ_T và Δ_S.
+  - d_order = Δ_T − Δ_J; d_dep = Δ_J − Δ_S; d = d_order + d_dep. Đồng nhất thức này được kiểm bằng số theo từng (trace, seed) và trên ước lượng.
+  - Báo cho p95 và mean backlog.
+  - Bootstrap phân tầng môi trường → trace → seed, 10 000 lần (`s1b.boot_cell`), seed bootstrap từ 1000; 95 % CI.
+- **Kiểm định:** ở điều kiện (a), theo p95, **d_order và d_dep là hai kiểm định mới, Holm trong họ v1.17**. Mọi đại lượng khác (mean backlog, điều kiện (b), (c)) là mô tả, kèm CI.
+- **Luật đọc:**
+  - In d_order và d_dep dù thế nào, ở mọi điều kiện đã chạy.
+  - **R1:** CI của d_dep chứa 0 thì viết "the dependence between devices contributed nothing measurable", không viết "no effect".
+  - **R2:** nếu ở điều kiện (a) CI của d_order (p95) chứa 0: DỪNG, báo Cowork kèm số theo trace, không sửa abstract hay bất kỳ câu nào của bài; nhận định M2 khi đó phải viết lại.
+
+### B6. Twin cho DROO
+
+- **Thiết kế:** như PATCH_S4c mục B6, trên mô hình WPMEC của DROO (pha B, `phase_b.py`, `h24.wpmec`):
+  - giao thức ST (nửa huấn luyện của chính trace, 10 000 frame), 13 trace đi bộ × 10 seed, CSI trễ một frame (causal);
+  - ánh xạ gain-proportional mà DROO dùng (`wpmec.trace_to_h`, R_ref = 50, sàn 10⁻³·h̄, như pha B); baseline CD (`wpmec.run_fixed(·, "CD")`).
+  - T: nguyên trace. S: cùng π của `s1b.shuffle_perms` (train và test xáo riêng).
+  - Q̂ = trung bình theo frame test của Q(chính sách)/tối ưu của frame (vét 2¹⁰ mode trên kênh thật của frame, tính lại cho từng ma trận test của mỗi nhánh).
+- **Điểm cuối:** ΔQ̂ = Q̂_DROO − Q̂_CD (tuyệt đối, như E2-B) trên mỗi nhánh; d = ΔQ̂_T − ΔQ̂_S. Bootstrap như trên, seed từ 1100.
+  - **Một kiểm định** (họ riêng của B6, không Holm), như cách B4, B3 được đếm.
+- **Kiểm đường code:** Q̂ của DROO và CD ở nhánh T phải trùng kết quả pha B đã lưu (ST causal) theo từng (trace, seed).
+- **Luật đọc:** in kết quả dù thế nào. CI của d chứa 0 thì viết đúng như vậy, không viết "không có hiệu ứng". Trong bài nói rõ DROO không có hàng đợi, nên đây là chính sách thứ hai được áp giao thức, không phải chính sách có hàng đợi thứ hai.
+- **Nhánh J cho DROO** chỉ chạy nếu thời gian đo được của B6 cho thấy 130 job J mất dưới 10 phút trên 9 tiến trình. Nếu chạy thì cùng định nghĩa J như B7, chỉ mô tả.
+
+### Đếm kiểm định
+
+"About 36 primary tests" (v1.16) thành **39**: thêm hai phép của họ v1.17 (d_order, d_dep ở điều kiện gốc) và một phép của B6. Ngưỡng Bonferroni toàn bài khi đó là 0,05/39 ≈ 0,0013.
+
+### Lưu
+
+- `results/s5a/j_<điều kiện>/` và `results/s5a/droo/`: JSON theo job, **không commit** (chứa thống kê trace như S1b-6).
+- Commit: `S5A_B7_REPORT.md`, `S5A_B6_REPORT.md`, các CSV kiểm định, bảng theo trace của d và ba kiểm của J theo môi trường.
+
+### v1.17a (2026-12-07) — sửa định nghĩa J ở phần huấn luyện (ghi TRƯỚC mọi lượt chạy chính sách)
+
+- **Phát hiện khi chạy ba kiểm của J** (`results/s5a/S5A_CHECKS.md`, chỉ dựng ma trận, chưa chạy chính sách nào): ma trận huấn luyện của T **không** có chu kỳ n.
+  - Chuỗi lặp `t6.stream` dài L = 10 001 được dịch vòng theo L (o_i = 1000·i). Khi t + 1000·i ≥ L, thiết bị i bị quấn và vị trí của nó trong x lệch đi L mod n.
+  - Vì vậy độ lệch giữa các thiết bị đổi theo t: trung vị 8 983 trên 10 001 hàng khác bản một chu kỳ.
+  - Định nghĩa của v1.17 (n hàng đầu, xáo, lặp chu kỳ n) cho J một cấu trúc giữa thiết bị khác với T ở phần huấn luyện, đi ngược mục đích của J.
+- **Định nghĩa mới cho phần huấn luyện:** J_train = H_T_train[ρ], với ρ là một hoán vị của cả L = 10 001 hàng, `default_rng([70 000 + seed, crc32(trace)]).permutation(L)`.
+  - Mỗi hàng (vector N thiết bị) của T được giữ nguyên, multiset theo thiết bị trùng T chính xác, chỉ thứ tự hàng bị xáo.
+  - ρ không phải π của S, vì π hoán vị n frame của phần, còn ma trận huấn luyện có L hàng. Việc ghép cặp J với S dựa trên trace, seed và đoạn test.
+- **Đoạn test không đổi:** H_J = H_T[π], cùng π của S.
+- **Kiểm (1) và (2) ở phần huấn luyện** nay so với toàn bộ L hàng của T.
+- Mọi điều khác của v1.17 giữ nguyên.

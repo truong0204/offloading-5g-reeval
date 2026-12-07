@@ -1,7 +1,7 @@
-# Isolating temporal channel structure in trace-driven evaluation of learned offloading: code, experiments and results
+# Isolating temporal order in trace-driven evaluation of learned offloading: code, experiments and results
 
-Companion repository of the manuscript *"Isolating temporal channel structure in trace-driven evaluation of learned
-offloading: a shuffled-twin protocol and a re-evaluation of LyDROO"* (under review). It contains the code, the
+Companion repository of the manuscript *"Isolating temporal order in trace-driven evaluation of learned
+offloading: a shuffled-twin protocol and a case study on LyDROO"* (under review). It contains the code, the
 experiment scripts, the protocol documents and the result files from which every table and figure of the manuscript
 is generated.
 Raw traces are **not** included; see *Data*.
@@ -20,7 +20,7 @@ licence (see *Third-party code*).
 | `05_experiments/` | experiment and analysis scripts, chain scripts, `reproduction.md` (reproduction of the original numbers) |
 | `05_experiments/results/` | result files (reports, CSV tables, per-run JSON) |
 | `06_device/` | laptop timing bench (`bench.py`) and its results |
-| `prereg/` | the protocol document (`prereg.md`, versions v0 to v1.15a as consecutive sections) and `history/` (the document as it stood at each version's commit, with a table of commits and times) |
+| `prereg/` | the protocol document (`prereg.md`, versions v0 to v1.17a as consecutive sections) and `history/` (the document as it stood at each version's commit, with a table of commits and times) |
 | `tables/make_tables.py` | regenerates the manuscript tables from `results/` |
 | `figures/make_figs.py` | regenerates Figures 2 to 6 from `results/` (Figure 1 is the pipeline diagram, drawn in the manuscript) |
 | `02_data/` | download script, SHA-256 manifest of the raw files, verification script |
@@ -73,30 +73,32 @@ uv run python figures/make_figs.py                    # -> figures/f1_rref.pdf .
 | Table 1 (reproduction) | `tables/make_tables.py` (`t_g3`); `05_experiments/summarize_repro.py` | `results/repro_summary.csv`, `05_experiments/repro/*/seed*/run_meta.json`, `results/mrlco/G3_REPORT.md` |
 | Table 2 (trace characteristics) | `05_experiments/s4c_posthoc.py a7` (post hoc, v1.14) | `results/s4c/a7_env.csv` |
 | §5 hours per environment | `05_experiments/s4d.py g2` (v1.15) | `results/s4d/g2_hours.csv` |
-| Table 3 (protocol versions) | – | `prereg/prereg.md`, `prereg/history/` |
-| Table 4 (original channel) | `t_k1`; `05_experiments/s1g.py analyze` | `results/s1g/k1_paper_k1.csv`, `results/s1b/s1b1_primary.csv`, `s1b1_secondary.csv` |
+| Supplementary S1 (protocol versions), §7 "Pre-specification and deviations" | – | `prereg/prereg.md`, `prereg/history/` |
+| Table 3 (original channel) | `t_k1`; `05_experiments/s1g.py analyze` | `results/s1g/k1_paper_k1.csv`, `results/s1b/s1b1_primary.csv`, `s1b1_secondary.csv` |
 | §8.2 headline and normalisation-constant sweep, Figure 2 | `t_trace`; `figures/make_figs.py` (`f1`) | `results/s1b/s1b4_rref.csv`, `s1b6_env_means.csv`, `results/s1f/P3_REPORT.md` |
-| Table 5 (where the gap sits) | – | repeats Tables 4 and 6 |
-| Table 6 (shuffled twin, rate mapping, original load), block shuffling, Figure 4 | `t_k2`; `f2` | `results/s1b/s1b6_tests.csv`, `results/s1h/s1h_tests.csv`, `results/s1f/p3_stable.csv`, `results/s1d/l3_tests.csv`, `l3_lag1.csv`, `results/s1e/dd3.json`, `m1_ks.json` |
-| Table 7 (three conditions; gain-proportional rows), Eq. (11), §8.3 "Dependence on the channel mapping", threat "Mapping and load dependence of M2" | `05_experiments/s4c.py run4`, `analyze4` (v1.14); `05_experiments/s4d.py f3tab` (v1.15a), `f2` (v1.15) | `results/s4c/B4_REPORT.md`, `b4_tests.csv`, `b4_per_trace.csv`, `b4_censored.csv`; `results/s4d/f3_rate_mapping.csv`, `f2_env.csv` |
-| Table 7 (lower-load rows), §8.3 "Dependence on load", lower-load row of Table E.13 | `05_experiments/s4c.py select3`, `run3 --lam 2.0`, `analyze3` (v1.14, v1.14a) | `results/s4c/B3_SELECT_REPORT.md`, `B3_REPORT.md`, `b3_tests.csv`, `b3_per_trace.csv`, `b3_censored.csv` |
+| Table 4 (where the gap sits) | – | repeats Tables 3 and 5 |
+| Table 5 (shuffled twin, rate mapping, original load), block shuffling, Figure 4 | `t_k2`; `f2` | `results/s1b/s1b6_tests.csv`, `results/s1h/s1h_tests.csv`, `results/s1f/p3_stable.csv`, `results/s1d/l3_tests.csv`, `l3_lag1.csv`, `results/s1e/dd3.json`, `m1_ks.json` |
+| Table 6 (three conditions; gain-proportional rows), Eq. (11), §8.3 "Dependence on the channel mapping", threat "Mapping and load dependence of M2" | `05_experiments/s4c.py run4`, `analyze4` (v1.14); `05_experiments/s4d.py f3tab` (v1.15a), `f2` (v1.15) | `results/s4c/B4_REPORT.md`, `b4_tests.csv`, `b4_per_trace.csv`, `b4_censored.csv`; `results/s4d/f3_rate_mapping.csv`, `f2_env.csv` |
+| Table 6 (lower-load rows), §8.3 "Dependence on load", lower-load row of Table B.12 | `05_experiments/s4c.py select3`, `run3 --lam 2.0`, `analyze3` (v1.14, v1.14a) | `results/s4c/B3_SELECT_REPORT.md`, `B3_REPORT.md`, `b3_tests.csv`, `b3_per_trace.csv`, `b3_censored.csv` |
+| Joint twin: lower blocks of Tables 5 and 6, §8.3 "Order or dependence between devices", §6 (step 2, check (e)), Figure 1, threats "Cross-device dependence" and "Mapping and load dependence of M2" | `05_experiments/s5a.py checks`, `checkT`, `run7`, `analyze7` (v1.17, v1.17a) | `results/s5a/S5A_CHECKS.md`, `s5a_checks_env.csv`, `S5A_CHECKT.md`, `S5A_B7_REPORT.md`, `s5a_b7_tests.csv`, `s5a_b7_per_trace.csv` |
 | Figure 3 (per walking trace) | `05_experiments/s4c_posthoc.py a5`; `f5` | `results/s4c/a5_per_trace.csv`, `b4_per_trace.csv`, `b3_per_trace.csv` |
-| Table 8 (each policy's change, T vs S), §8.3 sessions as units, §5 training and test lengths, Table E.13 (secondary metrics) | `05_experiments/s3f_posthoc.py` (post hoc, amendment v1.12; needs the per-job JSON of S1b-1 IID, S1b-4, S1b-6 and S1h, regenerated by the run commands below) | `results/s3f/S3F_REPORT.md`, `b1_ab_p95.csv`, `b3_secondary_metrics.csv`, `b4_sessions.csv`, `b4_session_bootstrap.csv`, `b4_loso.csv`, `b6_test_length.csv`; Table E.13 also via `tables/make_tables.py` (`t_e9`) |
-| Bootstrap seeds of Table E.13 | `05_experiments/s4c_posthoc.py a10` (v1.14) | `results/s4c/a10_e9.csv` |
-| Table E.14 (censored delay samples), §3.3, threat "Censored delays" | `05_experiments/s3k_censored.py` (post hoc, amendment v1.13; needs the per-job JSON of S1b-1 IID, S1g K1, S1b-4, S1b-6, S1h and L3) | `results/s3k/S3K_REPORT.md`, `b1_censored_share.csv`, `b2_dc.csv`, `b3_bounded_counts.csv`, `b3_bounded_per_trace.csv` |
+| Table 7 (each policy's change, T vs S), §8.3 sessions as units, §5 training and test lengths, Table B.12 (secondary metrics) | `05_experiments/s3f_posthoc.py` (post hoc, amendment v1.12; needs the per-job JSON of S1b-1 IID, S1b-4, S1b-6 and S1h, regenerated by the run commands below) | `results/s3f/S3F_REPORT.md`, `b1_ab_p95.csv`, `b3_secondary_metrics.csv`, `b4_sessions.csv`, `b4_session_bootstrap.csv`, `b4_loso.csv`, `b6_test_length.csv`; Table B.12 also via `tables/make_tables.py` (`t_e9`) |
+| Bootstrap seeds of Table B.12 | `05_experiments/s4c_posthoc.py a10` (v1.14) | `results/s4c/a10_e9.csv` |
+| Table B.13 (censored delay samples), §3.3, threat "Censored delays" | `05_experiments/s3k_censored.py` (post hoc, amendment v1.13; needs the per-job JSON of S1b-1 IID, S1g K1, S1b-4, S1b-6, S1h and L3) | `results/s3k/S3K_REPORT.md`, `b1_censored_share.csv`, `b2_dc.csv`, `b3_bounded_counts.csv`, `b3_bounded_per_trace.csv` |
 | Equations (1), (5), (8) of Section 3 | `checks/check_model_eqs.py` (random states only; checks the queue update, the per-frame objective and the FIFO delay against the code) | – |
-| Table 9 (budgets), §8.4 tests, Figure 5 | `t_a2`; `f3` | `results/s1b/s1b2_means.csv`, `s1b2_tests.csv`, `results/s1d/l1_means.csv`, `l1_tests.csv`; CD-budget at B = 2, 4 under median normalisation (v1.16): `05_experiments/s4i.py`, `results/s1d/L1_V116_REPORT.md`, `l1_v116_means.csv`, `l1_v116_per_trace.csv`, `L1_V116_CHECK.txt`; `results/t6/phase_a2_means.csv`, `phase_a2_tests.csv` |
+| Table 8 (budgets), §8.4 tests, Figure 5 | `t_a2`; `f3` | `results/s1b/s1b2_means.csv`, `s1b2_tests.csv`, `results/s1d/l1_means.csv`, `l1_tests.csv`; CD-budget at B = 2, 4 under median normalisation (v1.16): `05_experiments/s4i.py`, `results/s1d/L1_V116_REPORT.md`, `l1_v116_means.csv`, `l1_v116_per_trace.csv`, `L1_V116_CHECK.txt`; `results/t6/phase_a2_means.csv`, `phase_a2_tests.csv` |
 | §8.5 DROO | – | `results/t6/PHASE_B_REPORT.md`, `phase_b_*.csv` |
-| §8.6 MRLCO | – | `results/mrlco/v16/MRLCO_V16_REPORT.md`, `tests.csv`, `rows.csv` |
-| Table 10 (DROO and MRLCO by environment) | `05_experiments/s4c_posthoc.py a8` (post hoc, v1.14) | `results/s4c/a8_droo_mrlco.csv` |
-| Table 11 (adaptive K), §8.7, Figure 6 | `t_k3`; `f4` | `results/s1g/k3_summary.csv`, `results/s1g/k3/*.json`, `results/s1g/timing/*.json`, `results/s1f/k3/*.json`, `k3_verdict.csv`, `results/s1h/a2_ktraj.csv` |
+| §8.5 DROO twin, threat "Scope of policies" | `05_experiments/s5a.py run6`, `check6`, `analyze6` (v1.17) | `results/s5a/S5A_B6_REPORT.md`, `s5a_b6_tests.csv`, `s5a_b6_per_trace.csv`, `S5A_CHECK6.txt` |
+| §8.6 MRLCO, supplementary S6 | – | `results/mrlco/v16/MRLCO_V16_REPORT.md`, `tests.csv`, `rows.csv` |
+| Table 9 (DROO and MRLCO by environment) | `05_experiments/s4c_posthoc.py a8` (post hoc, v1.14) | `results/s4c/a8_droo_mrlco.csv` |
+| Table 10 (adaptive K), §8.7, Figure 6 | `t_k3`; `f4` | `results/s1g/k3_summary.csv`, `results/s1g/k3/*.json`, `results/s1g/timing/*.json`, `results/s1f/k3/*.json`, `k3_verdict.csv`, `results/s1h/a2_ktraj.csv` |
 | §8.8 timing | – | `06_device/results/laptop_apple_m5*.json`, `results/s1d/l1_time.csv` |
-| Table D.12 (training configurations) | – | `04_code/src/h24/lyenv.py`, `04_code/third_party/LyDROO/memory.py`, `05_experiments/s1g.py` |
-| Appendix A (rank test) | – | `results/t6/T6_PHASE_A_REPORT.md`, `e1_main.csv` |
-| Appendix B (N = 30) | – | `results/s1d/L1_REPORT.md`, `results/s1e/dd1_l1_continuous.csv` |
-| Appendix C (oracle) | – | `results/s1b/s1b3_gaps.csv`, `S1B3_REPORT.md` |
+| Table A.11 (training configurations) | – | `04_code/src/h24/lyenv.py`, `04_code/third_party/LyDROO/memory.py`, `05_experiments/s1g.py` |
+| Supplementary S7 (rank test) | – | `results/t6/T6_PHASE_A_REPORT.md`, `e1_main.csv` |
+| Supplementary S8 (N = 30) | – | `results/s1d/L1_REPORT.md`, `results/s1e/dd1_l1_continuous.csv` |
+| Supplementary S9 (oracle) | – | `results/s1b/s1b3_gaps.csv`, `S1B3_REPORT.md` |
 
-`tables/make_tables.py` regenerates the tables it covers under the function names above; Tables 2, 5, 7 and 10 are
+`tables/make_tables.py` regenerates the tables it covers under the function names above; Tables 2, 4, 6 and 9 are
 taken directly from the listed result files.
 
 ## Re-run the experiments
@@ -126,6 +128,8 @@ Every runner is resumable (finished jobs are skipped). The trace experiments nee
 | Shuffled twins at a lower load (v1.14, v1.14a) | `uv run python 05_experiments/s4c.py select3`, then `run3 --lam 2.0 --jobs 9`, then `analyze3` | 10 min, then 1.5 to 3 h (260 jobs) |
 | Rate variability, hours, rate-mapping secondary metrics (v1.15, v1.15a; no new runs) | `uv run --with tabulate python 05_experiments/s4d.py {f2,g2,f3tab}` | seconds |
 | CD-budget at B = 2, 4, median normalisation (v1.16) | `uv run python 05_experiments/s4i.py check --jobs 9`, then `run --jobs 9`, then `uv run --with tabulate python 05_experiments/s4i.py analyze` | about 3 min, then 1 min |
+| Joint twin J, three conditions (v1.17, v1.17a) | `uv run python 05_experiments/s5a.py checks`, `checkT --jobs 3`, then `run7 {orig,load,gain} --jobs 9`, then `uv run --with tabulate python 05_experiments/s5a.py analyze7` | seconds, 2 min, then about 45, 50 and 65 min (130 jobs each) |
+| DROO twin, arms T and S (v1.17) | `uv run python 05_experiments/s5a.py run6 --jobs 9 --arms T,S`, then `check6`, then `uv run --with tabulate python 05_experiments/s5a.py analyze6` | about 2 h 40 min (260 jobs; arm T reads the frame optimum written by `phase_b.py opt`, so run that first; `check6` also needs the per-job JSON of phase B), then seconds |
 | MRLCO (v1.2, v1.6) | `bash 04_code/third_party/fetch_mrlco.sh`; Kaggle pipeline in `04_code/repro/mrlco/`; analysis `05_experiments/mrlco_v16_analyze.py` | about 1 day of Kaggle CPU |
 | Laptop timing | `uv run python 06_device/bench.py --out 06_device/results/<host>.json` | minutes |
 

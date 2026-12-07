@@ -25,5 +25,7 @@ Each file is `05_experiments/prereg.md` exactly as it stood at the commit that i
 | v1.15a | `prereg_v1.15a.md` | `b6dd671` | 2026-12-04 04:40 |
 | v1.14a | `prereg_v1.14a.md` | `67837ca` | 2026-12-04 04:43 |
 | v1.16 | `prereg_v1.16.md` | `847a875` | 2026-12-05 11:42 |
+| v1.17 | `prereg_v1.17.md` | `a9dea62` | 2026-12-07 20:44 |
+| v1.17a | `prereg_v1.17a.md` | `1a0cad2` | 2026-12-07 20:47 |
 
 Order notes: v1.2a was committed after v1.3, and v1.14a after v1.15 and v1.15a, although numbered before them. The current document, with all versions as consecutive sections, is `../prereg.md`.
