@@ -946,3 +946,77 @@ Với một phần (nửa huấn luyện x độ dài n, hoặc đoạn test có
 - **Đoạn test không đổi:** H_J = H_T[π], cùng π của S.
 - **Kiểm (1) và (2) ở phần huấn luyện** nay so với toàn bộ L hàng của T.
 - Mọi điều khác của v1.17 giữ nguyên.
+
+## Sửa đổi v1.18 (2026-12-13) — S7a phần B: regret từng frame của LyDROO so với CD trên T, J, S (viết TRƯỚC mọi lượt chạy và phép tính của mục này)
+
+**Khai trung thực:**
+- Bản này được viết **sau khi đã biết mọi kết quả của bài**: tới v1.17, gồm d_order và d_dep ở ba điều kiện và twin DROO.
+- Bối cảnh: bài bị Computer Networks từ chối (COMNET-D-26-10382, không có phản biện); prompt là `00_plan/PROMPT_S7a_ClaudeCode.md` (Cowork, 13-12).
+- Phân tích này **mang tính thăm dò**:
+  - không thuộc họ 39 phép thử chính, không Holm, không tính vào ngưỡng Bonferroni;
+  - mọi khoảng tin cậy là mô tả.
+- Người dùng chọn chạy cả ba điều kiện (13-12, trong phiên), với một điều kiện: phải kiểm tái lập (mục "Cổng kiểm") **trước** khi tính regret.
+- Lúc viết, chưa chạy hay tính gì của mục này.
+
+### Thiết kế
+
+- **Phạm vi:** ba điều kiện như v1.17:
+  - (a) rate mapping, tải 3;
+  - (b) gain-proportional, tải 3;
+  - (c) rate mapping, tải 2,0.
+
+  Mỗi điều kiện có ba nhánh T, J, S × 13 trace đi bộ × 10 seed, tổng 1 170 lượt. Thiết lập: released settings, CSI trễ một frame, median normalisation, arrivals `default_rng(90 000 + seed)`, `np.random.seed(50 000 + seed)` trước lượt test. Chạy (a) trước.
+- **Actor:**
+  - Huấn luyện lại bằng đúng đường code của `s5a.job7` (`s5a.matrices`, `s1b.train_actor`) cho: (a) T, J, S; (b) J; (c) J.
+  - Với (b) T, S và (c) T, S: nạp trọng số đã lưu (`results/s4c/b4/*.pt`, `results/s4c/b3/*.pt`) vào `lyenv.new_actor(seed)`, rồi test như trên.
+  - Nếu nạp trọng số không tái lập đúng (xem "Cổng kiểm") thì DỪNG, không huấn luyện lại thay thế khi chưa hỏi người dùng.
+- **Ghi trạng thái:** lượt test của LyDROO chạy bằng `lyenv.run("drl", …, learn=False)` **không sửa đổi**.
+  - Trong lượt test, `lyenv.lyap_value` được bọc bởi một hàm ghi lại tham số (ĥ, Q, Y), mode và giá trị của mọi lần gọi rồi trả về đúng kết quả gốc. Hàm bọc không đổi quyết định nào.
+  - Các lần gọi được chia theo frame bằng `log.calls`.
+  - Mode LyDROO chọn ở frame t là mode có giá trị lớn nhất trong các ứng viên của frame đó (lấy cái đầu tiên khi bằng nhau, như `np.argmax` trong `run`).
+- **Cổng kiểm** (yêu cầu của người dùng): trước mọi phép tính regret, với **mọi** lượt trong 1 170, so p95, mean delay và backlog_sum của LyDROO (`s1b.metrics`) với JSON đã lưu cùng (điều kiện, trace, seed, nhánh). Nguồn:
+  - (a) T, S: `results/s1b/s1b6/{trace}__{seed}__causal__{arm}.json`;
+  - J: `results/s5a/j_{orig,gain,load}/`;
+  - (b), (c) T, S: `results/s4c/b4`, `results/s4c/b3`.
+
+  Chỉ được đi tiếp khi mọi giá trị trùng (|hiệu| ≤ 1e-9). Có một lượt lệch thì **DỪNG và báo**, không tính regret, vì khi đó regret đo trên một chính sách khác với chính sách trong bài. Pha 1 (chạy và ghi trạng thái) không đọc hay tính G_CD.
+
+### Định nghĩa (pha 2, chỉ chạy sau khi cổng kiểm đạt)
+
+- **Trạng thái frame t:** s_t = (ĥ(t), Q(t), Y(t)), đúng như LyDROO thấy trong lượt của nó. Trong đó ĥ(t) = H[t] (CSI trễ một frame), Q(t) là hàng đợi dữ liệu, Y(t) là hàng đợi năng lượng ảo.
+- **Hàm mục tiêu mỗi frame:** J(x; s) là phần tử đầu của `lyenv.lyap_value(x, ĥ, Q, Y, V = 20)`, tức `Algo1_NUM` của code gốc với trọng số w gốc. LyDROO (critic) và CD cùng tối đa hoá hàm này.
+- **G_Ly(t) = J(x_Ly(t); s_t)**, với x_Ly(t) là mode LyDROO chọn.
+- **G_CD(t) = J(x_CD(t); s_t)**, với x_CD(t) từ `lyenv.mode_coordinate_descent(ĥ, Q, Y, V = 20, max_iter = 3)` (như H2), tính tại s_t. Quỹ đạo vẫn là của LyDROO; CD không tác động lên trạng thái.
+- **Regret:**
+  - r_t = 100 · (G_CD(t) − G_Ly(t)) / G_CD(t) (%), cho các frame có G_CD(t) > 0;
+  - frame có G_CD(t) ≤ 0 bị loại, và số frame này được báo;
+  - r_t dương nghĩa là LyDROO kém hơn. r_t có thể âm, vì CD ba lượt quét không bảo đảm tối ưu.
+- **Theo lượt:** R = trung bình r_t theo frame của lượt.
+
+### Điểm cuối (mỗi điều kiện)
+
+- **Regret trung bình theo nhánh:** R_T, R_J, R_S; trung bình theo trace của trung bình theo seed (`s1b.boot_cell`).
+- **d_R = R_T − R_J**, hiệu ghép cặp theo (trace, seed). Mô tả thêm: R_J − R_S.
+- **Regret theo mức hàng đợi:**
+  - trong mỗi lượt, B(t) = Σ_i Q_i(t);
+  - ngưỡng q1, q2 là `np.quantile(B, [1/3, 2/3])` của chính lượt đó;
+  - thấp: B ≤ q1; giữa: q1 < B ≤ q2; cao: B > q2;
+  - lấy trung bình r_t trong từng mức của lượt, rồi tính theo nhánh như trên. Mức nào rỗng trong một lượt thì là NaN.
+- **Tỷ lệ bất đồng:** tỷ lệ frame có x_Ly(t) ≠ x_CD(t) (khác ở ít nhất một thiết bị), theo nhánh.
+- **Bootstrap:** phân tầng môi trường → trace → seed, 10 000 lần, 95 % CI. Seed bootstrap từ 1200, tăng dần theo thứ tự cố định: điều kiện (a, b, c) × đại lượng (R_T, R_J, R_S, d_R, R_J − R_S, ba mức × ba nhánh, bất đồng × ba nhánh).
+
+### Luật đọc (chép từ prompt, cố định trước)
+
+1. CI của d_R nằm trên 0: "thứ tự thời gian làm quyết định mỗi frame kém đi" (cơ chế chất lượng quyết định).
+2. CI của d_R chứa 0 trong khi d_order > 0: "quyết định mỗi frame kém như nhau trên cả hai nhánh; khoảng cách rộng ra do động học hàng đợi" (cơ chế cộng dồn).
+   - "d_order > 0" nghĩa là CI của d_order theo p95 (v1.17) nằm trên 0, tức chỉ điều kiện (a).
+   - Ở (b), (c), d_order không khác 0, nên luật 1–2 chỉ để mô tả.
+3. R_S > 0 rõ rệt (CI nằm trên 0) ở mọi điều kiện: phần khoảng cách không cần thứ tự thời gian là do chất lượng tìm kiếm mỗi frame.
+4. Kết quả mơ hồ thì viết là mơ hồ. Không thử thêm ngưỡng, định nghĩa hay biến thể sau khi thấy số.
+
+### Lưu
+
+- **Script:** `05_experiments/s7a.py` (lệnh `run`, `gate`, `regret`, `analyze`).
+- **Không commit:** trạng thái theo lượt (`results/s7a/<cond>_<arm>/*.npz`, `*.json`).
+- **Commit:** báo cáo cổng kiểm, `S7A_B_REPORT.md`, các CSV tổng hợp.
+- **Thời gian ước lượng** (9 tiến trình, theo B7): khoảng 4,5–5 giờ cho 780 lượt huấn luyện lại; vài phút cho 260 lượt nạp trọng số; pha 2 vài phút.
