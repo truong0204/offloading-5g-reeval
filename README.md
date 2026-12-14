@@ -1,7 +1,7 @@
 # Isolating temporal order in trace-driven evaluation of learned offloading: code, experiments and results
 
-Companion repository of the manuscript *"Is it the channel dynamics? Shuffled twins for trace-driven evaluation
-of learned offloading, with a case study on LyDROO"* (under review). It contains the code, the
+Companion repository of the manuscript *"Shuffled twins: separating temporal order from channel statistics in
+trace-driven evaluation of learned offloading, with a case study on LyDROO"* (under review). It contains the code, the
 experiment scripts, the protocol documents and the result files from which every table and figure of the manuscript
 is generated.
 Raw traces are **not** included; see *Data*.
